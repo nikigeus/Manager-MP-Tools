@@ -47,7 +47,7 @@
   .step-title { margin-bottom: var(--sp-1); }
   .step-sub { color: var(--text-soft); margin-bottom: var(--sp-4); font-size: 15px; }
 
-  /* Плитки выбора (Маркетплейсы, Задачи) */
+  /* Плитки выбора */
   .tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -102,6 +102,78 @@
     gap: var(--sp-3);
   }
   .form-grid .full { grid-column: 1 / -1; }
+
+  /* ===== КАСТОМНЫЙ СЕЛЕКТ (Liquid Glass) ===== */
+  .custom-select {
+    position: relative;
+    user-select: none;
+  }
+  .custom-select-trigger {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    background: rgba(0, 20, 30, 0.4);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .custom-select-trigger:hover {
+    border-color: var(--c-soft);
+  }
+  .custom-select.open .custom-select-trigger {
+    border-color: var(--c-soft);
+    background: rgba(0, 20, 30, 0.6);
+    box-shadow: 0 0 0 3px rgba(8, 127, 154, 0.25);
+  }
+  .custom-select-trigger .arrow {
+    font-size: 10px;
+    color: var(--c-soft);
+    transition: transform .2s;
+  }
+  .custom-select.open .custom-select-trigger .arrow {
+    transform: rotate(180deg);
+  }
+  .custom-select-options {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: rgba(0, 54, 74, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r-sm);
+    box-shadow: var(--glass-shadow);
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-5px);
+    transition: all .2s;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .custom-select.open .custom-select-options {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .custom-select-option {
+    padding: 11px 14px;
+    cursor: pointer;
+    color: var(--text-soft);
+    font-size: 14px;
+    transition: background .15s, color .15s;
+  }
+  .custom-select-option:hover {
+    background: rgba(8, 127, 154, 0.3);
+    color: var(--text);
+  }
+  .custom-select-option.selected {
+    background: rgba(70, 139, 157, 0.4);
+    color: var(--text);
+    font-weight: 600;
+  }
 
   /* Кнопки управления */
   .actions {
@@ -201,7 +273,7 @@
     </div>
     
     <div style="display:flex; gap:10px; align-items:center;">
-      <button id="testDataBtn" class="btn small ghost" title="Заполнить случайными данными">✨ Тестовые данные</button>
+      <button id="testDataBtn" class="btn small ghost" title="Заполнить текущий шаг случайными данными">✨ Тестовые данные</button>
       <a href="../index.html" class="btn small">← На главную</a>
     </div>
   </header>
@@ -257,12 +329,24 @@
       <!-- Блок для настроек (показывается только для create) -->
       <div class="form-grid" id="step4Settings">
         <div class="field">
-          <label for="tone">Tone of voice</label>
-          <select id="tone"></select>
+          <label>Tone of voice</label>
+          <div class="custom-select" id="toneSelect">
+            <div class="custom-select-trigger">
+              <span id="toneLabel">Экспертный</span>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="custom-select-options" id="toneOptions"></div>
+          </div>
         </div>
         <div class="field">
-          <label for="style">Стиль</label>
-          <select id="style"></select>
+          <label>Стиль</label>
+          <div class="custom-select" id="styleSelect">
+            <div class="custom-select-trigger">
+              <span id="styleLabel">Продающий</span>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="custom-select-options" id="styleOptions"></div>
+          </div>
         </div>
         <div class="field full">
           <div class="checkbox-row" style="display:flex;align-items:center;gap:10px;background:rgba(0,20,30,0.3);padding:12px;border-radius:var(--r-sm);border:1px solid var(--glass-border);">
@@ -319,62 +403,33 @@
    СПРАВОЧНИКИ
 ========================================================= */
 const MARKETPLACES = {
-  // Россия
-  wb: { name: "Wildberries", titleLimit: 60, descLimit: 5000, rules: "Без эмодзи, CAPS LOCK, ссылок и контактов. Структура: наименование + описание + характеристики." },
-  ozon: { name: "Ozon", titleLimit: 255, descLimit: 6000, rules: "Заголовок по схеме: Тип + Бренд + Модель + Характеристика. Без субъективных оценок." },
-  yamarket: { name: "Яндекс.Маркет", titleLimit: 150, descLimit: 3000, rules: "Официально-деловой стиль, только факты, без рекламных преувеличений." },
-  megamarket: { name: "Мегамаркет", titleLimit: 200, descLimit: 4000, rules: "Акцент на выгоде, четкая структура, без запрещенных слов." },
-  
-  // Международные
-  amazon: { name: "Amazon", titleLimit: 200, descLimit: 2000, rules: "Title: Brand + Model + Product Type + Key Feature. Bullet points обязательны. Без промо-текста (Best Seller, Free Shipping)." },
-  ebay: { name: "eBay", titleLimit: 80, descLimit: 500000, rules: "Заголовок строго до 80 символов. Без ключевых слов-спама. Описание может быть любой длины." },
-  walmart: { name: "Walmart", titleLimit: 100, descLimit: 4000, rules: "Title: Brand + Clothing Size + Color + Product Name. Без промо-слов и эмодзи." },
-  alibaba: { name: "Alibaba", titleLimit: 128, descLimit: 5000, rules: "B2B стиль. Акцент на MOQ, спецификациях, производственных мощностях и условиях поставки." },
-  jd: { name: "JD.com", titleLimit: 60, descLimit: 2000, rules: "Строгий лимит заголовка (60 символов). Фокус на бренде и ключевых параметрах." },
-  tmall: { name: "Tmall", titleLimit: 60, descLimit: 2500, rules: "Премиум-позиционирование. Бренд + Тип + Ключевая особенность. Без преувеличений." },
-  rakuten: { name: "Rakuten", titleLimit: 255, descLimit: 10000, rules: "Разрешен эмоциональный и продающий стиль, богатое описание, можно использовать эмодзи." },
-  lazada: { name: "Lazada", titleLimit: 255, descLimit: 3000, rules: "Формат: Brand + Model + Type. Без запрещенных слов (Best, Free)." },
-  shopee: { name: "Shopee", titleLimit: 120, descLimit: 3000, rules: "Формат: Brand + Product Name + Model. Описание структурировано по пунктам." },
-  meli: { name: "Mercado Libre", titleLimit: 60, descLimit: 5000, rules: "Title: Product + Brand + Model + Color/Size. Запрещены эмодзи и ссылки." },
-  jumia: { name: "Jumia", titleLimit: 150, descLimit: 4000, rules: "Ориентация на африканский рынок. Простой и понятный язык, без сложных терминов." },
-  konga: { name: "Konga", titleLimit: 150, descLimit: 4000, rules: "Нигерийский маркетплейс. Прямой стиль, акцент на доступности и выгоде." },
-  noon: { name: "Noon", titleLimit: 150, descLimit: 5000, rules: "Ближневосточный рынок. Формат: Brand + Type + Key Feature. Без агрессивной рекламы." },
-  
-  // Универсальный
-  universal: { name: "Универсальный", titleLimit: 200, descLimit: 4000, rules: "Ясность, структура, польза, отсутствие воды и необоснованных обещаний." }
+  wb: { name: "Wildberries", titleLimit: 60, descLimit: 5000, rules: "Без эмодзи, CAPS LOCK, ссылок и контактов." },
+  ozon: { name: "Ozon", titleLimit: 255, descLimit: 6000, rules: "Заголовок: Тип + Бренд + Модель + Характеристика." },
+  yamarket: { name: "Яндекс.Маркет", titleLimit: 150, descLimit: 3000, rules: "Официально-деловой стиль, только факты." },
+  megamarket: { name: "Мегамаркет", titleLimit: 200, descLimit: 4000, rules: "Акцент на выгоде, четкая структура." },
+  amazon: { name: "Amazon", titleLimit: 200, descLimit: 2000, rules: "Bullet points обязательны. Без промо-текста." },
+  ebay: { name: "eBay", titleLimit: 80, descLimit: 500000, rules: "Заголовок строго до 80 символов. Без спама." },
+  walmart: { name: "Walmart", titleLimit: 100, descLimit: 4000, rules: "Без промо-слов и эмодзи." },
+  alibaba: { name: "Alibaba", titleLimit: 128, descLimit: 5000, rules: "B2B стиль. Акцент на MOQ, спецификациях." },
+  jd: { name: "JD.com", titleLimit: 60, descLimit: 2000, rules: "Строгий лимит заголовка." },
+  tmall: { name: "Tmall", titleLimit: 60, descLimit: 2500, rules: "Премиум-позиционирование." },
+  rakuten: { name: "Rakuten", titleLimit: 255, descLimit: 10000, rules: "Разрешен эмоциональный стиль." },
+  lazada: { name: "Lazada", titleLimit: 255, descLimit: 3000, rules: "Без запрещенных слов (Best, Free)." },
+  shopee: { name: "Shopee", titleLimit: 120, descLimit: 3000, rules: "Описание структурировано по пунктам." },
+  meli: { name: "Mercado Libre", titleLimit: 60, descLimit: 5000, rules: "Запрещены эмодзи и ссылки." },
+  jumia: { name: "Jumia", titleLimit: 150, descLimit: 4000, rules: "Простой и понятный язык." },
+  konga: { name: "Konga", titleLimit: 150, descLimit: 4000, rules: "Прямой стиль, акцент на выгоде." },
+  noon: { name: "Noon", titleLimit: 150, descLimit: 5000, rules: "Без агрессивной рекламы." },
+  universal: { name: "Универсальный", titleLimit: 200, descLimit: 4000, rules: "Ясность, структура, польза." }
 };
 
 const TASKS = {
-  create: {
-    label: "Создать с нуля",
-    instruction: "Создай карточку товара с нуля: предложи продающий заголовок, структурированное описание и список ключевых характеристик. Опирайся только на переданные данные.",
-    needsSettings: true // Требует тонкой настройки на шаге 4
-  },
-  rewrite: {
-    label: "Переписать (рерайт)",
-    instruction: "Перепиши существующую карточку товара: сохрани все факты, устрани повторы и канцелярит, сделай текст более ясным и продающим.",
-    needsSettings: false
-  },
-  seo: {
-    label: "SEO-оптимизация",
-    instruction: "Выполни SEO-оптимизацию карточки. Естественно распредели переданные ключевые слова по заголовку, описанию и характеристикам без спама.",
-    needsSettings: false
-  },
-  shorten: {
-    label: "Сократить описание",
-    instruction: "Сократи описание товара, сохранив важные характеристики и поисковые запросы. Удали воду и повторы.",
-    needsSettings: false
-  },
-  expand: {
-    label: "Расширить описание",
-    instruction: "Расширь описание товара: добавь сценарии использования и выгоды. Не добавляй характеристики, которых нет во входных данных.",
-    needsSettings: false
-  },
-  fix: {
-    label: "Исправить ошибки",
-    instruction: "Исправь орфографию, пунктуацию и стилистические ошибки. Приведи текст к единому деловому стилю.",
-    needsSettings: false
-  }
+  create: { label: "Создать с нуля", instruction: "Создай карточку товара...", needsSettings: true },
+  rewrite: { label: "Переписать (рерайт)", instruction: "Перепиши существующую карточку...", needsSettings: false },
+  seo: { label: "SEO-оптимизация", instruction: "Выполни SEO-оптимизацию...", needsSettings: false },
+  shorten: { label: "Сократить описание", instruction: "Сократи описание...", needsSettings: false },
+  expand: { label: "Расширить описание", instruction: "Расширь описание...", needsSettings: false },
+  fix: { label: "Исправить ошибки", instruction: "Исправь ошибки...", needsSettings: false }
 };
 
 const TONES = ["Дружелюбный", "Экспертный", "Премиум", "Молодёжный", "Нейтральный"];
@@ -391,16 +446,9 @@ const toast = $("#toast");
 let currentStep = 1;
 
 let state = {
-  marketplace: "",
-  task: "",
-  // Поля шага 3 (динамические)
-  category: "", title: "", brand: "", keywords: "", features: "", audience: "", usp: "",
-  oldText: "", // для рерайта, SEO, фикса
-  // Поля шага 4
-  tone: "Экспертный",
-  style: "Продающий",
-  useEmoji: false,
-  forbidden: ""
+  marketplace: "", task: "",
+  category: "", title: "", brand: "", keywords: "", features: "", audience: "", usp: "", oldText: "",
+  tone: "Экспертный", style: "Продающий", useEmoji: false, forbidden: ""
 };
 
 /* =========================================================
@@ -413,16 +461,11 @@ function showToast(msg) {
   showToast.timer = setTimeout(() => toast.classList.remove("show"), 2500);
 }
 
-function getMarket() {
-  return MARKETPLACES[state.marketplace] || MARKETPLACES.universal;
-}
-
-function getTask() {
-  return TASKS[state.task] || TASKS.create;
-}
+function getMarket() { return MARKETPLACES[state.marketplace] || MARKETPLACES.universal; }
+function getTask() { return TASKS[state.task] || TASKS.create; }
 
 /* =========================================================
-   ОТРИСОВКА (РЕНДЕР)
+   ОТРИСОВКА
 ========================================================= */
 function renderMarketplaces() {
   const c = $("#marketplaceTiles");
@@ -445,10 +488,48 @@ function renderTasks() {
   `).join("");
 }
 
-function renderSelects() {
-  $("#tone").innerHTML = TONES.map(t => `<option value="${t}" ${t === state.tone ? 'selected' : ''}>${t}</option>`).join("");
-  $("#style").innerHTML = STYLES.map(s => `<option value="${s}" ${s === state.style ? 'selected' : ''}>${s}</option>`).join("");
+// Инициализация кастомных селектов
+function initCustomSelect(containerId, options, labelId, onChange) {
+  const container = document.getElementById(containerId);
+  const optionsContainer = document.getElementById(containerId.replace('Select', 'Options'));
+  const label = document.getElementById(labelId);
+  
+  optionsContainer.innerHTML = options.map(opt => 
+    `<div class="custom-select-option" data-value="${opt}">${opt}</div>`
+  ).join("");
+
+  container.querySelector(".custom-select-trigger").addEventListener("click", (e) => {
+    e.stopPropagation();
+    // Закрываем другие
+    $$(".custom-select").forEach(c => { if (c !== container) c.classList.remove("open"); });
+    container.classList.toggle("open");
+  });
+
+  optionsContainer.addEventListener("click", (e) => {
+    const opt = e.target.closest(".custom-select-option");
+    if (!opt) return;
+    const val = opt.dataset.value;
+    
+    label.textContent = val;
+    optionsContainer.querySelectorAll(".custom-select-option").forEach(o => o.classList.toggle("selected", o.dataset.value === val));
+    container.classList.remove("open");
+    if (onChange) onChange(val);
+  });
 }
+
+function renderSelects() {
+  initCustomSelect("toneSelect", TONES, "toneLabel", (val) => { state.tone = val; });
+  initCustomSelect("styleSelect", STYLES, "styleLabel", (val) => { state.style = val; });
+  
+  // Установка начальных значений
+  document.querySelector(`#toneOptions [data-value="${state.tone}"]`)?.classList.add("selected");
+  document.querySelector(`#styleOptions [data-value="${state.style}"]`)?.classList.add("selected");
+}
+
+// Закрытие селектов по клику вне
+document.addEventListener("click", () => {
+  $$(".custom-select").forEach(c => c.classList.remove("open"));
+});
 
 /* =========================================================
    ДИНАМИКА ШАГА 3 И ШАГА 4
@@ -466,10 +547,10 @@ function updateStep3() {
       <div class="field"><label>Категория товара *</label><input type="text" id="category" value="${state.category}" placeholder="Например: Кроссовки для бега"><div class="error-text" id="err-category"></div></div>
       <div class="field"><label>Название товара *</label><input type="text" id="title" value="${state.title}" placeholder="Например: RunFast Air 2"><div class="error-text" id="err-title"></div></div>
       <div class="field"><label>Бренд</label><input type="text" id="brand" value="${state.brand}" placeholder="RunFast"></div>
-      <div class="field"><label>Целевая аудитория</label><input type="text" id="audience" value="${state.audience}" placeholder="Бегуны-любители, 25–45 лет"></div>
-      <div class="field full"><label>Характеристики</label><textarea id="features" placeholder="Верх: сетка; Подошва: EVA; Вес: 280 г...">${state.features}</textarea></div>
-      <div class="field full"><label>Преимущества / УТП</label><textarea id="usp" placeholder="Амортизация, дышащий верх...">${state.usp}</textarea></div>
-      <div class="field full"><label>Ключевые слова (через запятую)</label><textarea id="keywords" placeholder="кроссовки для бега, мужские кроссовки...">${state.keywords}</textarea></div>
+      <div class="field"><label>Целевая аудитория</label><input type="text" id="audience" value="${state.audience}" placeholder="Бегуны-любители..."></div>
+      <div class="field full"><label>Характеристики</label><textarea id="features" placeholder="Верх: сетка; Подошва: EVA...">${state.features}</textarea></div>
+      <div class="field full"><label>Преимущества / УТП</label><textarea id="usp" placeholder="Амортизация...">${state.usp}</textarea></div>
+      <div class="field full"><label>Ключевые слова</label><textarea id="keywords" placeholder="кроссовки для бега...">${state.keywords}</textarea></div>
     `;
   } 
   else if (task === "rewrite" || task === "fix" || task === "shorten" || task === "expand") {
@@ -482,14 +563,13 @@ function updateStep3() {
   else if (task === "seo") {
     sub.textContent = "Вставьте текущий текст и ключевые слова для SEO-оптимизации.";
     html = `
-      <div class="field full"><label>Текущий текст карточки *</label><textarea id="oldText" style="min-height:150px;" placeholder="Вставьте сюда заголовок и описание...">${state.oldText}</textarea><div class="error-text" id="err-oldText"></div></div>
-      <div class="field full"><label>Ключевые слова (через запятую) *</label><textarea id="keywords" placeholder="кроссовки для бега, мужские кроссовки...">${state.keywords}</textarea><div class="error-text" id="err-keywords"></div></div>
+      <div class="field full"><label>Текущий текст карточки *</label><textarea id="oldText" style="min-height:150px;" placeholder="Вставьте текст...">${state.oldText}</textarea><div class="error-text" id="err-oldText"></div></div>
+      <div class="field full"><label>Ключевые слова *</label><textarea id="keywords" placeholder="кроссовки для бега...">${state.keywords}</textarea><div class="error-text" id="err-keywords"></div></div>
     `;
   }
 
   form.innerHTML = html;
   
-  // Привязываем события input к state
   form.querySelectorAll("input, textarea").forEach(el => {
     el.addEventListener("input", (e) => {
       if (state[e.target.id] !== undefined) state[e.target.id] = e.target.value;
@@ -509,7 +589,7 @@ function updateStep4() {
   } else {
     settingsBlock.style.display = "none";
     summaryBlock.style.display = "block";
-    $("#step4Sub").textContent = "Проверьте выбранные параметры перед генерацией.";
+    $("#step4Sub").textContent = "Проверьте выбранные параметры.";
     
     const market = getMarket();
     $("#summaryList").innerHTML = `
@@ -539,17 +619,11 @@ function setStep(step) {
 
 function validateStep(step) {
   let valid = true;
-  
-  // Сброс ошибок
   document.querySelectorAll(".error-text").forEach(el => el.textContent = "");
   document.querySelectorAll(".invalid").forEach(el => el.classList.remove("invalid"));
 
-  if (step === 1 && !state.marketplace) {
-    showToast("Выберите маркетплейс"); valid = false;
-  }
-  if (step === 2 && !state.task) {
-    showToast("Выберите тип задачи"); valid = false;
-  }
+  if (step === 1 && !state.marketplace) { showToast("Выберите маркетплейс"); valid = false; }
+  if (step === 2 && !state.task) { showToast("Выберите тип задачи"); valid = false; }
   
   if (step === 3) {
     if (state.task === "create") {
@@ -565,7 +639,6 @@ function validateStep(step) {
       if (!valid) showToast("Вставьте текст для обработки");
     }
   }
-
   return valid;
 }
 
@@ -575,21 +648,16 @@ function validateStep(step) {
 function generatePrompt() {
   const market = getMarket();
   const task = getTask();
-  
   let parts = [];
   
-  // РОЛЬ
   parts.push(`[РОЛЬ]\nТы — профессиональный копирайтер и SEO-специалист по маркетплейсу ${market.name}.`);
   
-  // КОНТЕКСТ
   let context = `[КОНТЕКСТ]\nМаркетплейс: ${market.name}\nПравила площадки: ${market.rules}\nЛимит заголовка: строго до ${market.titleLimit} символов.\nЛимит описания: до ${market.descLimit} символов.`;
   if (state.audience) context += `\nЦелевая аудитория: ${state.audience}`;
   parts.push(context);
   
-  // ЗАДАЧА
   parts.push(`[ЗАДАЧА]\n${task.instruction}`);
   
-  // ВХОДНЫЕ ДАННЫЕ
   let input = `[ВХОДНЫЕ ДАННЫЕ]`;
   if (state.task === "create") {
     input += `\nНазвание: ${state.title}\nБренд: ${state.brand || "не указан"}\nХарактеристики: ${state.features || "не указаны"}\nПреимущества: ${state.usp || "не указаны"}\nКлючевые слова: ${state.keywords || "не указаны"}`;
@@ -600,7 +668,6 @@ function generatePrompt() {
   }
   parts.push(input);
   
-  // ТРЕБОВАНИЯ
   let req = `[ТРЕБОВАНИЯ К РЕЗУЛЬТАТУ]`;
   if (task.needsSettings) {
     req += `\n- Стиль: ${state.style}\n- Tone of voice: ${state.tone}\n- Эмодзи: ${state.useEmoji ? "разрешены" : "запрещены"}\n- Избегать: ${state.forbidden || "воды, общих фраз"}`;
@@ -610,8 +677,7 @@ function generatePrompt() {
   req += `\n- Формат вывода: простой текст (без Markdown, без JSON).`;
   parts.push(req);
   
-  // ВЫВОД
-  parts.push(`[ВЫВОД]\nВерни готовый текст карточки. Без пояснений и вступлений.`);
+  parts.push(`[ВЫВОД]\nВерни готовый текст карточки. Без пояснений.`);
   
   const result = parts.join("\n\n");
   $("#promptOutput").value = result;
@@ -619,54 +685,66 @@ function generatePrompt() {
 }
 
 /* =========================================================
-   ТЕСТОВЫЕ ДАННЫЕ
+   ТЕСТОВЫЕ ДАННЫЕ (ПОШАГОВО)
 ========================================================= */
 function fillTestData() {
-  // 1. Рандомный маркетплейс
-  const marketKeys = Object.keys(MARKETPLACES);
-  state.marketplace = marketKeys[Math.floor(Math.random() * marketKeys.length)];
-  
-  // 2. Рандомная задача
-  const taskKeys = Object.keys(TASKS);
-  state.task = taskKeys[Math.floor(Math.random() * taskKeys.length)];
-  
-  // 3. Рандомные данные для шага 3
-  state.category = "Кроссовки для бега";
-  state.title = "RunFast Air 2";
-  state.brand = "RunFast";
-  state.audience = "Бегуны-любители, 25–45 лет";
-  state.keywords = "кроссовки для бега, мужские кроссовки, кроссовки с амортизацией";
-  state.features = "Верх: дышащая сетка; Подошва: EVA; Вес: 280 г; Размеры: 39–46";
-  state.usp = "Амортизация, дышащий верх, усиленная пятка";
-  state.oldText = "Старая карточка: Кроссовки мужские для бега. Очень удобные и классные. Купите прямо сейчас!";
-  
-  // 4. Рандомные настройки для шага 4
-  state.tone = TONES[Math.floor(Math.random() * TONES.length)];
-  state.style = STYLES[Math.floor(Math.random() * STYLES.length)];
-  state.useEmoji = Math.random() > 0.5;
-  state.forbidden = "лучший, №1, дешево";
-  
-  // Обновляем UI: подсвечиваем плитки
-  document.querySelectorAll("#marketplaceTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.marketplace));
-  document.querySelectorAll("#taskTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.task));
-  
-  // Обновляем селекты и чекбоксы в 4 шаге
-  $("#tone").value = state.tone;
-  $("#style").value = state.style;
-  $("#useEmoji").checked = state.useEmoji;
-  $("#forbidden").value = state.forbidden;
-  
-  // Если мы сейчас на шаге 3 или 4 — перерисовываем их
-  if (currentStep === 3) updateStep3();
-  if (currentStep === 4) updateStep4();
-  
-  showToast("✨ Форма заполнена тестовыми данными");
+  if (currentStep === 1) {
+    const keys = Object.keys(MARKETPLACES);
+    state.marketplace = keys[Math.floor(Math.random() * keys.length)];
+    $$("#marketplaceTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.marketplace));
+    showToast(`Выбран маркетплейс: ${getMarket().name}`);
+  } 
+  else if (currentStep === 2) {
+    const keys = Object.keys(TASKS);
+    state.task = keys[Math.floor(Math.random() * keys.length)];
+    $$("#taskTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.task));
+    showToast(`Выбрана задача: ${getTask().label}`);
+  } 
+  else if (currentStep === 3) {
+    if (state.task === "create") {
+      state.category = "Кроссовки для бега";
+      state.title = "RunFast Air 2";
+      state.brand = "RunFast";
+      state.audience = "Бегуны-любители, 25–45 лет";
+      state.keywords = "кроссовки для бега, мужские кроссовки, амортизация";
+      state.features = "Верх: дышащая сетка; Подошва: EVA; Вес: 280 г";
+      state.usp = "Амортизация, дышащий верх, усиленная пятка";
+    } else {
+      state.oldText = "Старая карточка: Кроссовки мужские для бега. Очень удобные и классные. Купите прямо сейчас!";
+      state.keywords = "кроссовки для бега, мужские кроссовки";
+      state.features = "Сделать текст более экспертным";
+    }
+    updateStep3();
+    showToast("✨ Поля шага 3 заполнены тестовыми данными");
+  } 
+  else if (currentStep === 4) {
+    if (!getTask().needsSettings) {
+      showToast("Для этой задачи настройки не требуются");
+      return;
+    }
+    state.tone = TONES[Math.floor(Math.random() * TONES.length)];
+    state.style = STYLES[Math.floor(Math.random() * STYLES.length)];
+    state.useEmoji = Math.random() > 0.5;
+    state.forbidden = "лучший, №1, дешево";
+    
+    // Обновляем UI кастомных селектов
+    $("#toneLabel").textContent = state.tone;
+    $("#styleLabel").textContent = state.style;
+    $$("#toneOptions .custom-select-option").forEach(o => o.classList.toggle("selected", o.dataset.value === state.tone));
+    $$("#styleOptions .custom-select-option").forEach(o => o.classList.toggle("selected", o.dataset.value === state.style));
+    $("#useEmoji").checked = state.useEmoji;
+    $("#forbidden").value = state.forbidden;
+    
+    showToast("✨ Настройки заполнены тестовыми данными");
+  } 
+  else {
+    showToast("На этом шаге нечего заполнять");
+  }
 }
 
 /* =========================================================
    СОБЫТИЯ
 ========================================================= */
-// Кнопки "Далее" / "Назад"
 document.addEventListener("click", e => {
   if (e.target.closest("[data-next]")) {
     if (validateStep(currentStep)) setStep(currentStep + 1);
@@ -676,7 +754,6 @@ document.addEventListener("click", e => {
   }
 });
 
-// Выбор маркетплейса
 $("#marketplaceTiles").addEventListener("click", e => {
   const tile = e.target.closest(".tile");
   if (!tile) return;
@@ -684,7 +761,6 @@ $("#marketplaceTiles").addEventListener("click", e => {
   $$("#marketplaceTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.marketplace));
 });
 
-// Выбор задачи
 $("#taskTiles").addEventListener("click", e => {
   const tile = e.target.closest(".tile");
   if (!tile) return;
@@ -692,23 +768,14 @@ $("#taskTiles").addEventListener("click", e => {
   $$("#taskTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.task));
 });
 
-// Настройки шага 4 (обработка ввода)
-["tone", "style", "forbidden"].forEach(id => {
+["forbidden"].forEach(id => {
   const el = document.getElementById(id);
-  if (el) {
-    el.addEventListener("input", e => {
-      state[id] = e.target.value;
-    });
-  }
+  if (el) el.addEventListener("input", e => { state[id] = e.target.value; });
 });
-$("#useEmoji").addEventListener("change", e => {
-  state.useEmoji = e.target.checked;
-});
+$("#useEmoji").addEventListener("change", e => { state.useEmoji = e.target.checked; });
 
-// Тестовые данные
 $("#testDataBtn").addEventListener("click", fillTestData);
 
-// Копирование и сброс
 $("#copyBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("#promptOutput").value);
