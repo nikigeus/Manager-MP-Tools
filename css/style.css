@@ -2,6 +2,7 @@
    ДИЗАЙН-СИСТЕМА «TOOLBOX»
    Палитра: #00364A → #087F9A → #468B9D
    Стиль: спокойный glassmorphism, мягкие тени, скругления
+   Фон: растровое изображение с эффектом parallax (fixed)
    ========================================================= */
 
 /* ---------- Токены ---------- */
@@ -19,11 +20,11 @@
 
   /* Текст */
   --text:      #f2f7f9;
-  --text-soft: rgba(242, 247, 249, .72);
-  --text-dim:  rgba(242, 247, 249, .5);
+  --text-soft: rgba(242, 247, 249, .78);
+  --text-dim:  rgba(242, 247, 249, .55);
 
   /* Стекло */
-  --glass-bg:     rgba(255, 255, 255, .08);
+  --glass-bg:     rgba(255, 255, 255, .07);
   --glass-bg-2:   rgba(255, 255, 255, .12);
   --glass-border: rgba(255, 255, 255, .18);
   --glass-shadow: 0 8px 32px rgba(0, 20, 30, .35);
@@ -65,37 +66,41 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--c-soft); outline-offset: 2px; }
 
-/* ---------- Фон страницы ---------- */
+/* ---------- Фон страницы (Изображение) ---------- */
 body {
   font-family: var(--font);
   font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--text);
-  background: linear-gradient(135deg, var(--c-deep) 0%, var(--c-mid) 55%, var(--c-soft) 100%);
-  background-size: 220% 220%;
-  animation: bgShift 22s ease infinite;
+  
+  /* Цвет-подложка (чтобы не мигало белым при загрузке) */
+  background-color: var(--c-deep);
+  
+  /* Фоновая картинка. Вставьте вашу картинку как background.png в корень или папку img */
+  background-image: url('../img/background.png'); /* <-- Укажите правильный путь к вашей картинке */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed; /* Эффект параллакса при скролле */
+  
   min-height: 100vh;
 }
-@keyframes bgShift {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
 
-/* Мягкие световые пятна поверх фона (декоративно) */
+/* Легкое затемнение поверх фона для контраста текста и стекла */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background:
-    radial-gradient(circle at 12% 8%,  rgba(70, 139, 157, .35), transparent 38%),
-    radial-gradient(circle at 88% 92%, rgba(8, 127, 154, .30), transparent 42%);
+  background: rgba(0, 54, 74, 0.15); /* Мягкое затемнение. Увеличьте до 0.3, если текст читается плохо */
 }
 
-/* Весь контент выше декора */
-body > * { position: relative; z-index: 1; }
+/* Весь контент выше затемняющего слоя */
+body > * {
+  position: relative;
+  z-index: 1;
+}
 
 /* ---------- Контейнер ---------- */
 .container {
@@ -203,7 +208,7 @@ p  { margin-bottom: var(--sp-3); }
               border-color var(--dur) var(--ease);
 }
 
-/* Плавающая анимация — «дыхание» карточек */
+/* Плавающая анимация */
 .tool-card {
   animation: floatCard 6s ease-in-out infinite;
   animation-delay: var(--float-delay, 0s);
@@ -213,7 +218,6 @@ p  { margin-bottom: var(--sp-3); }
   50%      { transform: translateY(-6px); }
 }
 
-/* Наведение усиливает подъём и подсветку */
 .tool-card:hover {
   animation-play-state: paused;
   transform: translateY(-10px) scale(1.02);
@@ -223,20 +227,15 @@ p  { margin-bottom: var(--sp-3); }
               0 0 40px rgba(8, 127, 154, .25);
 }
 
-/* Блик по верхней границе */
 .tool-card::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 1px;
-  background: linear-gradient(90deg,
-    transparent,
-    rgba(70, 139, 157, .8),
-    transparent);
+  background: linear-gradient(90deg, transparent, rgba(70, 139, 157, .8), transparent);
   opacity: .7;
 }
 
-/* Иконка */
 .tool-card .tool-icon {
   width: 48px;
   height: 48px;
@@ -282,7 +281,7 @@ select {
   width: 100%;
   border: 1px solid var(--glass-border);
   border-radius: var(--r-sm);
-  background: rgba(255, 255, 255, .06);
+  background: rgba(0, 20, 30, .3); /* Сделал чуть темнее для контраста с картинкой */
   color: var(--text);
   padding: 11px 14px;
   transition: border-color var(--dur) var(--ease),
@@ -298,7 +297,7 @@ input:hover, textarea:hover, select:hover {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--c-soft);
-  background: rgba(255, 255, 255, .1);
+  background: rgba(0, 20, 30, .5);
   box-shadow: 0 0 0 3px rgba(8, 127, 154, .25);
 }
 
@@ -322,6 +321,7 @@ textarea { min-height: 96px; resize: vertical; }
   z-index: 100;
   max-width: calc(100vw - 32px);
   font-size: 14px;
+  backdrop-filter: blur(10px);
 }
 .toast.show {
   opacity: 1;
@@ -336,7 +336,7 @@ textarea { min-height: 96px; resize: vertical; }
   display: none;
   place-items: center;
   padding: 24px;
-  background: rgba(0, 20, 30, .65);
+  background: rgba(0, 20, 30, .75); /* Усилил затемнение подложки */
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
