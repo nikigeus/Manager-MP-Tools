@@ -8,36 +8,38 @@
 </head>
 <body class="page-home">
 
-  <!-- Боковое меню -->
-  <aside class="sidebar">
-    <div class="sidebar-top">
-      <button class="menu-btn">☰ <span>МЕНЮ</span></button>
-      <div class="lang-switch">
-        <a href="#" class="active">RU</a>
-        <a href="#">EN</a>
-      </div>
-    </div>
-    <div class="sidebar-bottom">
-      <a href="#" title="Telegram">✈</a>
-      <a href="#" title="VK">VK</a>
-    </div>
-  </aside>
-
-  <!-- Основная рабочая область -->
-  <main class="main-content">
-    <header class="page-header">
+  <!-- Шапка -->
+  <header class="container">
+    <div class="page-header">
       <h1>Инструменты для маркетплейсов</h1>
-      <p>Профессиональные решения для управления карточками товаров</p>
-    </header>
+      <p>Профессиональные решения для управления карточками товаров: обучение, генерация контента и визуальный контроль.</p>
+    </div>
+  </header>
 
-    <!-- Сетка карточек -->
+  <!-- Сетка инструментов -->
+  <main class="container" style="padding-top:0;">
     <section id="toolsGrid" class="tools-grid" aria-live="polite"></section>
 
-    <!-- Кнопка "Показать еще" (пока просто для красоты, как на макете) -->
-    <div class="load-more-container">
-      <button class="btn-load-more">Показать еще <span>⌄</span></button>
+    <!-- Кнопка «Показать ещё» -->
+    <div class="row center mt-4">
+      <button class="btn ghost" id="loadMoreBtn">
+        Показать ещё <span aria-hidden="true">⌄</span>
+      </button>
     </div>
   </main>
+
+  <!-- Подвал -->
+  <footer class="container" style="padding-top:0;">
+    <div class="row between" style="border-top:1px solid var(--glass-border); padding-top:var(--sp-3);">
+      <span class="dim">© Toolbox</span>
+      <div class="row" style="gap:12px;">
+        <a href="#" class="dim" title="Telegram">✈</a>
+        <a href="#" class="dim" title="VK">VK</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/tools.js"></script>
   <script src="js/main.js"></script>
