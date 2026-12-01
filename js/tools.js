@@ -1,44 +1,45 @@
-// Единый реестр. Добавляйте сюда новые инструменты.
+// Реестр инструментов. Добавляйте новые — они автоматически появятся на главной.
 window.TOOLS = [
   {
     id: 'html-live-editor',
-    title: 'HTML редактор текста',
-    subtitle: 'Двусторонний редактор HTML с живым превью',
+    title: 'HTML Live Editor',
+    description: 'Живой редактор HTML с двусторонней синхронизацией кода и превью.',
     icon: '⚡',
-    file: 'tools/html-live-editor.html',
-    tags: ['HTML', 'Редактор', 'Превью']
+    url: 'tools/html-live-editor.html'
   },
   {
-    id: 'text-fixer',
-    title: 'Редактор раскладки',
-    subtitle: 'Исправление раскладки клавиатуры и транслита',
-    icon: '⌨️',
-    file: 'tools/text-fixer.html',
-    tags: ['Текст', 'Раскладка', 'Транслит']
+    id: 'methodology',
+    title: 'Методичка по карточке товара',
+    description: 'Пошаговое руководство: от сбора фактов до метрик после публикации.',
+    icon: '📘',
+    url: 'tools/methodology.html'
   },
   {
     id: 'photo-preview',
-    title: 'Фото на разных устройствах',
-    subtitle: 'Предпросмотр фото товара на разных устройствах',
-    icon: '🖼️',
-    file: 'tools/photo-preview.html',
-    tags: ['Фото', 'Маркетплейсы', 'Превью']
+    title: 'Предпросмотр фото',
+    description: 'Проверьте, как фото товара выглядит на разных устройствах и маркетплейсах.',
+    icon: '🖼',
+    url: 'tools/photo-preview.html'
   },
   {
     id: 'promptforge',
-    title: 'Генератор промптов для ИИ',
-    subtitle: 'Конструктор промптов для карточек товаров',
-    icon: '🛠️',
-    file: 'tools/promptforge.html',
-    tags: ['Промпты', 'Маркетплейсы', 'AI']
+    title: 'PromptForge',
+    description: 'Конструктор промптов для ИИ: заголовки, описания, SEO и A/B-варианты.',
+    icon: '🧠',
+    url: 'tools/promptforge.html'
   },
   {
-    id: 'methodology', // <--- Исправлено: латиница, без пробелов
-    title: 'Методичка: Карточка товара',
-    subtitle: 'Полное руководство по созданию продающих карточек (PDF)',
-    icon: '📚',
-    file: 'tools/methodology_guide.pdf',
-    action: 'download', 
-    tags: ['Маркетплейсы', 'Гайд', 'PDF']
+    id: 'text-fixer',
+    title: 'Text Fixer',
+    description: 'Исправление орфографии, пунктуации и стиля в текстах карточек.',
+    icon: '✍️',
+    url: 'tools/text-fixer.html'
+  },
+  {
+    id: 'tool',
+    title: 'Универсальный инструмент',
+    description: 'Дополнительный инструмент экосистемы Toolbox.',
+    icon: '🧰',
+    url: 'tools/tool.html'
   }
 ];
