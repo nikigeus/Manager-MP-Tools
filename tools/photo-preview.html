@@ -3,268 +3,292 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Предпросмотр фото</title>
+<title>Предпросмотр фото — Toolbox</title>
+<link rel="stylesheet" href="../css/style.css">
 <style>
-:root{
-  --text:#f8fafc;
-  --muted:#aeb9cd;
-  --line:#ffffff24;
-  --violet:#8b5cf6;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  min-height:100vh;
-  color:var(--text);
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  background:
-    radial-gradient(circle at 16% 2%,#28345d 0,transparent 32%),
-    radial-gradient(circle at 94% 16%,#3b1b59 0,transparent 28%),
-    linear-gradient(135deg,#080d1c,#11182d 52%,#090b16);
-}
-.page{width:min(1390px,calc(100% - 40px));margin:auto;padding:54px 0 76px}
-header{text-align:center;margin-bottom:30px}
-h1{margin:0;font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.045em}
-.lead{margin:12px auto 23px;color:var(--muted)}
-.upload{
-  display:inline-flex;
-  padding:13px 20px;
-  border:1px solid #ffffff35;
-  border-radius:14px;
-  background:linear-gradient(135deg,var(--violet),#6366f1);
-  color:#fff;
-  font-weight:750;
-  cursor:pointer;
-  box-shadow:0 12px 30px #5c43e652;
-}
-input{display:none}
+/* ==========================================================
+   СПЕЦИФИКА СТРАНИЦЫ: СЕТКА УСТРОЙСТВ И КАРТОЧКИ
+   ========================================================== */
 
-/* Панель выбора маркетплейса */
-.market-panel{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:14px;
-  margin-top:22px;
-  flex-wrap:wrap;
+/* Панель управления (загрузка + маркетплейс) */
+.controls-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: var(--sp-5);
 }
-.market-panel label{
-  font-size:14px;
-  color:var(--muted);
-  font-weight:500;
+
+.upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: var(--r-pill);
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--glass-shadow);
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-.market-select{
-  position:relative;
-  min-width:240px;
+.upload-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(70, 139, 157, .8);
 }
-.market-select input{
-  display:block;
-  width:100%;
-  padding:12px 40px 12px 16px;
-  border:1px solid #ffffff30;
-  border-radius:12px;
-  background:#131b31cc;
-  color:#fff;
-  font-size:14px;
-  font-weight:500;
-  cursor:pointer;
-  outline:none;
-  transition:border-color .2s;
+.upload-btn input { display: none; }
+
+.status-text {
+  font-size: 14px;
+  color: var(--text-soft);
+  text-align: center;
+  min-height: 1.5em;
+}
+
+/* Кастомный селект маркетплейса */
+.market-panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.market-panel label {
+  font-size: 14px;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.market-select {
+  position: relative;
+  min-width: 260px;
+}
+.market-select input {
+  display: block;
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  background: rgba(0, 20, 30, 0.5);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color .2s;
 }
 .market-select input:focus,
-.market-select input:hover{
-  border-color:#8b5cf6aa;
+.market-select input:hover {
+  border-color: var(--c-soft);
 }
-.market-select input::placeholder{
-  color:#7f8ca7;
+.market-select input::placeholder {
+  color: var(--text-dim);
 }
-.market-select .arrow{
-  position:absolute;
-  right:14px;
-  top:50%;
-  transform:translateY(-50%);
-  pointer-events:none;
-  color:#7f8ca7;
-  font-size:12px;
+.market-select .arrow {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--text-dim);
+  font-size: 12px;
 }
-.market-dropdown{
-  position:absolute;
-  top:calc(100% + 6px);
-  left:0;
-  right:0;
-  max-height:280px;
-  overflow-y:auto;
-  background:#131b31;
-  border:1px solid #ffffff25;
-  border-radius:12px;
-  box-shadow:0 20px 40px #000a;
-  z-index:50;
-  display:none;
+
+/* Выпадающий список */
+.market-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  background: rgba(0, 54, 74, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--glass-shadow);
+  z-index: 50;
+  display: none;
 }
-.market-dropdown.open{display:block}
-.market-dropdown .item{
-  padding:11px 16px;
-  font-size:14px;
-  color:#d0d9ea;
-  cursor:pointer;
-  transition:background .15s,color .15s;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-left:3px solid transparent;
+.market-dropdown.open { display: block; }
+.market-dropdown .item {
+  padding: 12px 18px;
+  font-size: 14px;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 3px solid transparent;
 }
 .market-dropdown .item:hover,
-.market-dropdown .item.active{
-  background:#8b5cf630;
-  color:#fff;
+.market-dropdown .item.active {
+  background: rgba(8, 127, 154, 0.3);
+  color: var(--text);
 }
-.market-dropdown .item.highlight{
-  background:linear-gradient(90deg,#8b5cf655,#8b5cf622);
-  border-left-color:#a78bfa;
-  color:#fff;
-  font-weight:600;
+.market-dropdown .item.highlight {
+  background: linear-gradient(90deg, rgba(70, 139, 157, 0.4), transparent);
+  border-left-color: var(--c-soft);
+  color: var(--text);
+  font-weight: 600;
 }
-.market-dropdown .item .check{
-  color:#8b5cf6;
-  font-weight:700;
-}
-
-/* Сетка: 3 устройства в ряд */
-.devices{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:22px;
-  margin-top:28px;
-}
-.device-card{
-  min-width:0;
-  padding:20px 18px;
-  background:#111930a8;
-  border:1px solid var(--line);
-  border-radius:23px;
-  box-shadow:0 18px 50px #0004;
-  cursor:zoom-in;
-  transition:transform .22s,border-color .22s;
-}
-.device-card:hover{
-  transform:translateY(-3px);
-  border-color:#a78bfa99;
-}
-.device-title{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  margin:0 0 14px;
-  font-size:14px;
-  font-weight:750;
-}
-.device-title span{color:#8290ab;font-size:11px;font-weight:500}
-.stage{
-  min-height:220px;
-  display:grid;
-  place-items:center;
-}
-.screen{
-  overflow:hidden;
-  background:#fff;
-  position:relative;
+.market-dropdown .item .check {
+  color: var(--c-soft);
+  font-weight: 700;
 }
 
-/* ---------- Монитор ---------- */
-.monitor .bezel{
-  width:min(100%,420px);
-  padding:9px 9px 14px;
-  border-radius:11px;
-  background:linear-gradient(145deg,#59657b,#151b2a 38%,#080c15);
-  box-shadow:0 20px 30px #0008;
-}
-.monitor .screen{aspect-ratio:16/9;border-radius:4px}
-.stand{
-  width:28%;height:20px;margin:0 auto -14px;
-  background:linear-gradient(90deg,#273043,#707b90,#273043);
-  clip-path:polygon(35% 0,65% 0,75% 100%,25% 100%);
-}
-.foot{
-  width:52%;height:8px;margin:14px auto 0;
-  border-radius:50% 50% 3px 3px;background:#4e5a70;
+/* Сетка устройств */
+.devices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: var(--sp-4);
 }
 
-/* ---------- Ноутбук ---------- */
-.laptop .frame{
-  width:min(100%,400px);
-  padding:9px 9px 0;
-  border-radius:13px 13px 0 0;
-  background:linear-gradient(145deg,#667085,#1d2638 48%,#0a0e16);
-  box-shadow:0 20px 30px #0008;
+/* Карточка устройства (Liquid Glass) */
+.device-card {
+  min-width: 0;
+  padding: 24px 20px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shadow);
+  cursor: zoom-in;
+  transition: transform .22s ease, border-color .22s ease;
+  position: relative;
+  overflow: hidden;
 }
-.laptop .screen{aspect-ratio:16/10;border-radius:5px 5px 0 0}
-.laptop .base{
-  display:block;width:100%;height:12px;margin:0;
-  border-radius:0 0 10px 10px;
-  background:linear-gradient(#98a3b5,#3f4b5f);
+.device-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
+  opacity: .8;
 }
-
-/* ---------- Планшет ---------- */
-.tablet .frame{
-  width:min(100%,230px);padding:9px;border-radius:23px;
-  background:linear-gradient(145deg,#6d778a,#222a39 42%,#090e18);
-  box-shadow:0 18px 32px #0008;
+.device-card:hover {
+  transform: translateY(-5px) scale(1.01);
+  border-color: rgba(255, 255, 255, .5);
 }
-.tablet .screen{aspect-ratio:3/4;border-radius:14px}
-.tablet .shop{font-size:clamp(2.4px,.45vw,6px)}
-
-/* ---------- Складной телефон ---------- */
-.fold .frame{
-  width:min(100%,290px);padding:8px;border-radius:25px;
-  background:linear-gradient(145deg,#9aa5b8,#293246 44%,#090e18);
-  box-shadow:0 18px 32px #0008;position:relative;
+.device-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
 }
-.fold .screen{aspect-ratio:18/19.5;border-radius:18px}
-.fold .frame:before,.fold .frame:after{
-  content:"";position:absolute;z-index:12;left:50%;
-  transform:translateX(-50%);width:24%;height:7px;
-  border-radius:0 0 7px 7px;
-  background:repeating-linear-gradient(90deg,#101725 0 3px,#778398 3px 5px,#101725 5px 8px);
-  box-shadow:0 1px 2px #0008;
+.device-title span {
+  color: var(--c-soft);
+  font-size: 12px;
+  font-weight: 600;
 }
-.fold .frame:before{top:0}
-.fold .frame:after{bottom:0;transform:translateX(-50%) rotate(180deg)}
-.fold .shop{font-size:clamp(2.2px,.42vw,5.5px)}
-
-/* ---------- Телефоны ---------- */
-.bigphone .frame,.smallphone .frame{
-  padding:7px;border-radius:29px;
-  background:linear-gradient(145deg,#a2acc0,#333c50 44%,#0a0e16);
-  box-shadow:0 20px 34px #0008;
+.stage {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
 }
-.bigphone .frame{width:min(100%,146px)}
-.smallphone .frame{width:min(100%,116px)}
-.bigphone .screen,.smallphone .screen{
-  aspect-ratio:9/19.5;border-radius:23px;
-  /* Опускаем содержимое ниже чёлки */
-  padding-top:20%;
-  background:#fff;
+.screen {
+  overflow: hidden;
+  background: #fff;
+  position: relative;
 }
 
-/* Чёлка + индикаторы (остаются поверх, вне потока) */
-.bigphone .screen:before,.smallphone .screen:before{
-  content:"";
-  position:absolute;z-index:10;left:50%;top:4px;
-  transform:translateX(-50%);
-  width:43%;height:15px;
-  border-radius:12px;
-  background:#090b10;
+/* ---------- МОНИТОР ---------- */
+.monitor .bezel {
+  width: min(100%, 420px);
+  padding: 9px 9px 14px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #59657b, #151b2a 38%, #080c15);
+  box-shadow: 0 20px 30px rgba(0,0,0,0.5);
 }
-/* Заряд справа + связь слева */
-.bigphone .screen:after,.smallphone .screen:after{
-  content:"";
-  position:absolute;z-index:11;inset:0;
-  pointer-events:none;
+.monitor .screen { aspect-ratio: 16/9; border-radius: 4px; }
+.stand {
+  width: 28%; height: 20px; margin: 0 auto -14px;
+  background: linear-gradient(90deg, #273043, #707b90, #273043);
+  clip-path: polygon(35% 0, 65% 0, 75% 100%, 25% 100%);
+}
+.foot {
+  width: 52%; height: 8px; margin: 14px auto 0;
+  border-radius: 50% 50% 3px 3px; background: #4e5a70;
+}
+
+/* ---------- НОУТБУК ---------- */
+.laptop .frame {
+  width: min(100%, 400px);
+  padding: 9px 9px 0;
+  border-radius: 13px 13px 0 0;
+  background: linear-gradient(145deg, #667085, #1d2638 48%, #0a0e16);
+  box-shadow: 0 20px 30px rgba(0,0,0,0.5);
+}
+.laptop .screen { aspect-ratio: 16/10; border-radius: 5px 5px 0 0; }
+.laptop .base {
+  display: block; width: 100%; height: 12px; margin: 0;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(#98a3b5, #3f4b5f);
+}
+
+/* ---------- ПЛАНШЕТ ---------- */
+.tablet .frame {
+  width: min(100%, 230px); padding: 9px; border-radius: 23px;
+  background: linear-gradient(145deg, #6d778a, #222a39 42%, #090e18);
+  box-shadow: 0 18px 32px rgba(0,0,0,0.5);
+}
+.tablet .screen { aspect-ratio: 3/4; border-radius: 14px; }
+.tablet .shop { font-size: clamp(2.4px, .45vw, 6px); }
+
+/* ---------- СКЛАДНОЙ ТЕЛЕФОН ---------- */
+.fold .frame {
+  width: min(100%, 290px); padding: 8px; border-radius: 25px;
+  background: linear-gradient(145deg, #9aa5b8, #293246 44%, #090e18);
+  box-shadow: 0 18px 32px rgba(0,0,0,0.5); position: relative;
+}
+.fold .screen { aspect-ratio: 18/19.5; border-radius: 18px; }
+.fold .frame:before, .fold .frame:after {
+  content: ""; position: absolute; z-index: 12; left: 50%;
+  transform: translateX(-50%); width: 24%; height: 7px;
+  border-radius: 0 0 7px 7px;
+  background: repeating-linear-gradient(90deg, #101725 0 3px, #778398 3px 5px, #101725 5px 8px);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+.fold .frame:before { top: 0; }
+.fold .frame:after { bottom: 0; transform: translateX(-50%) rotate(180deg); }
+.fold .shop { font-size: clamp(2.2px, .42vw, 5.5px); }
+
+/* ---------- ТЕЛЕФОНЫ (Большой и Маленький) ---------- */
+.bigphone .frame, .smallphone .frame {
+  padding: 7px; border-radius: 29px;
+  background: linear-gradient(145deg, #a2acc0, #333c50 44%, #0a0e16);
+  box-shadow: 0 20px 34px rgba(0,0,0,0.5);
+}
+.bigphone .frame { width: min(100%, 146px); }
+.smallphone .frame { width: min(100%, 116px); }
+.bigphone .screen, .smallphone .screen {
+  aspect-ratio: 9/19.5; border-radius: 23px;
+  padding-top: 20%;
+  background: #fff;
+}
+
+/* Чёлка + индикаторы */
+.bigphone .screen:before, .smallphone .screen:before {
+  content: ""; position: absolute; z-index: 10; left: 50%; top: 4px;
+  transform: translateX(-50%); width: 43%; height: 15px;
+  border-radius: 12px; background: #090b10;
+}
+.bigphone .screen:after, .smallphone .screen:after {
+  content: ""; position: absolute; z-index: 11; inset: 0;
+  pointer-events: none;
   background:
-    /* заряд справа (прямоугольник + контакт) */
     linear-gradient(#111,#111) no-repeat 88% 3.5% / 7% 3%,
     linear-gradient(#111,#111) no-repeat 95.4% 4.4% / 1.2% 1.4%,
-    /* связь слева — 4 палочки */
     linear-gradient(#111,#111) no-repeat 8% 5.2% / 2.5% 1.4%,
     linear-gradient(#111,#111) no-repeat 12.5% 4.2% / 2.5% 2.4%,
     linear-gradient(#111,#111) no-repeat 17% 3.2% / 2.5% 3.4%,
@@ -274,240 +298,226 @@ input{display:none}
 /* ==========================================================
    СТИЛИ КАРТОЧЕК ТОВАРОВ ДЛЯ МАРКЕТПЛЕЙСОВ
    ========================================================== */
-.shop{
-  height:100%;color:#172033;font-family:Arial,sans-serif;
-  background:#fff;overflow:hidden;font-size:clamp(3px,.65vw,8px);
+.shop {
+  height: 100%; color: #172033; font-family: Arial, sans-serif;
+  background: #fff; overflow: hidden; font-size: clamp(3px, .65vw, 8px);
 }
-.shop-nav{
-  height:12%;padding:2.5% 4%;display:flex;
-  align-items:center;gap:4%;background:#131e29;color:#fff;
-}
-.brand{font-size:1.45em;font-weight:bold}
-.search{height:45%;flex:1;background:#f3a847}
-.shop-body{
-  padding:3.5%;display:grid;
-  grid-template-columns:39% 34% 27%;gap:3%;
-}
-.photo-area{
-  display:flex;align-items:center;justify-content:center;
-  background:#fff;overflow:hidden;
-}
-.product-image{width:100%;height:100%;object-fit:contain;display:none}
-.photo-placeholder{
-  color:#748094;text-align:center;font-size:1.15em;padding:5%;
-}
-.details h3{margin:0 0 5%;font-size:1.55em;line-height:1.12}
-.rating{color:#ee8e19;margin-bottom:6%}
-.line{height:5%;background:#e8edf3;margin:4% 0;border-radius:2px}
-.short{width:70%}
-.buybox{border:1px solid #d6dbe3;border-radius:4px;padding:9%;height:max-content}
-.price{font-size:1.8em;color:#b12704;margin:0 0 7%;white-space:nowrap}
-.stock{color:#157a3f;margin:0 0 8%;white-space:nowrap}
-.qty{display:inline-block;padding:4%;background:#eef0f3;margin-bottom:7%;white-space:nowrap}
-.cart{
-  width:100%;border:0;border-radius:10px;
-  background:#ffd814;padding:7%;font-size:1em;
-}
-.description{
-  grid-column:1/3;border-top:1px solid #e2e6eb;
-  margin-top:3%;padding-top:3%;font-size:1.1em;
-}
-.description b{display:block;margin-bottom:2%}
+.shop-nav { height: 12%; padding: 2.5% 4%; display: flex; align-items: center; gap: 4%; background: #131e29; color: #fff; }
+.brand { font-size: 1.45em; font-weight: bold; }
+.search { height: 45%; flex: 1; background: #f3a847; }
+.shop-body { padding: 3.5%; display: grid; grid-template-columns: 39% 34% 27%; gap: 3%; }
+.photo-area { display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden; }
+.product-image { width: 100%; height: 100%; object-fit: contain; display: none; }
+.photo-placeholder { color: #748094; text-align: center; font-size: 1.15em; padding: 5%; }
+.details h3 { margin: 0 0 5%; font-size: 1.55em; line-height: 1.12; }
+.rating { color: #ee8e19; margin-bottom: 6%; }
+.line { height: 5%; background: #e8edf3; margin: 4% 0; border-radius: 2px; }
+.short { width: 70%; }
+.buybox { border: 1px solid #d6dbe3; border-radius: 4px; padding: 9%; height: max-content; }
+.price { font-size: 1.8em; color: #b12704; margin: 0 0 7%; white-space: nowrap; }
+.stock { color: #157a3f; margin: 0 0 8%; white-space: nowrap; }
+.qty { display: inline-block; padding: 4%; background: #eef0f3; margin-bottom: 7%; white-space: nowrap; }
+.cart { width: 100%; border: 0; border-radius: 10px; background: #ffd814; padding: 7%; font-size: 1em; }
+.description { grid-column: 1/3; border-top: 1px solid #e2e6eb; margin-top: 3%; padding-top: 3%; font-size: 1.1em; }
+.description b { display: block; margin-bottom: 2%; }
 
-/* ---- Amazon: 1:1 ---- */
-.shop.market-amazon .photo-area{aspect-ratio:1/1;width:100%;border:1px solid #e5e7eb}
-.shop.market-amazon .shop-nav{background:#131e29}
-.shop.market-amazon .search{background:#febd69}
-.shop.market-amazon .price{color:#b12704}
-.shop.market-amazon .cart{background:#ffd814}
+/* Маркетплейсы (Amazon, eBay, Etsy, WB, Ozon и т.д.) */
+.shop.market-amazon .photo-area { aspect-ratio: 1/1; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-amazon .shop-nav { background: #131e29; }
+.shop.market-amazon .search { background: #febd69; }
+.shop.market-amazon .price { color: #b12704; }
+.shop.market-amazon .cart { background: #ffd814; }
 
-/* ---- eBay: 1:1 ---- */
-.shop.market-ebay .photo-area{aspect-ratio:1/1;width:100%;border:1px solid #e5e7eb}
-.shop.market-ebay .shop-nav{background:#0064d2;color:#fff}
-.shop.market-ebay .search{background:#fff;border:1px solid #ccc}
-.shop.market-ebay .brand{font-style:italic;color:#fff}
-.shop.market-ebay .price{color:#333;font-weight:bold}
-.shop.market-ebay .stock{color:#0064d2}
-.shop.market-ebay .cart{background:#ffce00;color:#333}
+.shop.market-ebay .photo-area { aspect-ratio: 1/1; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-ebay .shop-nav { background: #0064d2; color: #fff; }
+.shop.market-ebay .search { background: #fff; border: 1px solid #ccc; }
+.shop.market-ebay .brand { font-style: italic; color: #fff; }
+.shop.market-ebay .price { color: #333; font-weight: bold; }
+.shop.market-ebay .stock { color: #0064d2; }
+.shop.market-ebay .cart { background: #ffce00; color: #333; }
 
-/* ---- Etsy: 4:3 ---- */
-.shop.market-etsy .photo-area{aspect-ratio:4/3;width:100%;border:1px solid #e8e2d6}
-.shop.market-etsy{background:#faf9f6;font-family:Georgia,serif}
-.shop.market-etsy .shop-nav{background:#f1641e;color:#fff}
-.shop.market-etsy .search{background:#fff}
-.shop.market-etsy .brand{font-family:Georgia,serif;font-style:italic}
-.shop.market-etsy .price{color:#f1641e;font-family:Georgia,serif}
-.shop.market-etsy .cart{background:#f1641e;color:#fff;border-radius:20px}
+.shop.market-etsy .photo-area { aspect-ratio: 4/3; width: 100%; border: 1px solid #e8e2d6; }
+.shop.market-etsy { background: #faf9f6; font-family: Georgia, serif; }
+.shop.market-etsy .shop-nav { background: #f1641e; color: #fff; }
+.shop.market-etsy .search { background: #fff; }
+.shop.market-etsy .brand { font-family: Georgia, serif; font-style: italic; }
+.shop.market-etsy .price { color: #f1641e; font-family: Georgia, serif; }
+.shop.market-etsy .cart { background: #f1641e; color: #fff; border-radius: 20px; }
 
-/* ---- Wildberries: 3:4 ---- */
-.shop.market-wb .photo-area{aspect-ratio:3/4;width:100%;border:1px solid #e5e7eb}
-.shop.market-wb .shop-nav{background:#cb11ab;color:#fff}
-.shop.market-wb .search{background:#fff;border-radius:20px}
-.shop.market-wb .price{color:#cb11ab}
-.shop.market-wb .stock{color:#00a046}
-.shop.market-wb .cart{background:#cb11ab;color:#fff;border-radius:8px}
-.shop.market-wb .rating{color:#cb11ab}
+.shop.market-wb .photo-area { aspect-ratio: 3/4; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-wb .shop-nav { background: #cb11ab; color: #fff; }
+.shop.market-wb .search { background: #fff; border-radius: 20px; }
+.shop.market-wb .price { color: #cb11ab; }
+.shop.market-wb .stock { color: #00a046; }
+.shop.market-wb .cart { background: #cb11ab; color: #fff; border-radius: 8px; }
+.shop.market-wb .rating { color: #cb11ab; }
 
-/* ---- Ozon: 3:4 ---- */
-.shop.market-ozon .photo-area{aspect-ratio:3/4;width:100%;border:1px solid #e5e7eb}
-.shop.market-ozon .shop-nav{background:#005bff;color:#fff}
-.shop.market-ozon .search{background:#fff;border-radius:8px}
-.shop.market-ozon .price{color:#f91155;font-weight:bold}
-.shop.market-ozon .stock{color:#005bff}
-.shop.market-ozon .cart{background:#005bff;color:#fff;border-radius:8px}
-.shop.market-ozon .rating{color:#f91155}
+.shop.market-ozon .photo-area { aspect-ratio: 3/4; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-ozon .shop-nav { background: #005bff; color: #fff; }
+.shop.market-ozon .search { background: #fff; border-radius: 8px; }
+.shop.market-ozon .price { color: #f91155; font-weight: bold; }
+.shop.market-ozon .stock { color: #005bff; }
+.shop.market-ozon .cart { background: #005bff; color: #fff; border-radius: 8px; }
+.shop.market-ozon .rating { color: #f91155; }
 
-/* ---- Rakuten: 1:1 ---- */
-.shop.market-rakuten .photo-area{aspect-ratio:1/1;width:100%;border:1px solid #e5e7eb}
-.shop.market-rakuten .shop-nav{background:#bf0000;color:#fff}
-.shop.market-rakuten .search{background:#fff}
-.shop.market-rakuten .price{color:#bf0000}
-.shop.market-rakuten .stock{color:#004098}
-.shop.market-rakuten .cart{background:#bf0000;color:#fff;border-radius:4px}
+.shop.market-rakuten .photo-area { aspect-ratio: 1/1; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-rakuten .shop-nav { background: #bf0000; color: #fff; }
+.shop.market-rakuten .search { background: #fff; }
+.shop.market-rakuten .price { color: #bf0000; }
+.shop.market-rakuten .stock { color: #004098; }
+.shop.market-rakuten .cart { background: #bf0000; color: #fff; border-radius: 4px; }
 
-/* ---- Shopee: 1:1 ---- */
-.shop.market-shopee .photo-area{aspect-ratio:1/1;width:100%;border:1px solid #e5e7eb}
-.shop.market-shopee .shop-nav{background:#ee4d2d;color:#fff}
-.shop.market-shopee .search{background:#fff;border-radius:4px}
-.shop.market-shopee .price{color:#ee4d2d}
-.shop.market-shopee .stock{color:#26aa99}
-.shop.market-shopee .cart{background:#ee4d2d;color:#fff;border-radius:4px}
-.shop.market-shopee .rating{color:#ee4d2d}
+.shop.market-shopee .photo-area { aspect-ratio: 1/1; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-shopee .shop-nav { background: #ee4d2d; color: #fff; }
+.shop.market-shopee .search { background: #fff; border-radius: 4px; }
+.shop.market-shopee .price { color: #ee4d2d; }
+.shop.market-shopee .stock { color: #26aa99; }
+.shop.market-shopee .cart { background: #ee4d2d; color: #fff; border-radius: 4px; }
+.shop.market-shopee .rating { color: #ee4d2d; }
 
-/* ---- Lazada: 1:1 ---- */
-.shop.market-lazada .photo-area{aspect-ratio:1/1;width:100%;border:1px solid #e5e7eb}
-.shop.market-lazada .shop-nav{background:#0f156d;color:#fff}
-.shop.market-lazada .search{background:#f57224}
-.shop.market-lazada .price{color:#f57224}
-.shop.market-lazada .stock{color:#0f156d}
-.shop.market-lazada .cart{background:#f57224;color:#fff;border-radius:6px}
+.shop.market-lazada .photo-area { aspect-ratio: 1/1; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-lazada .shop-nav { background: #0f156d; color: #fff; }
+.shop.market-lazada .search { background: #f57224; }
+.shop.market-lazada .price { color: #f57224; }
+.shop.market-lazada .stock { color: #0f156d; }
+.shop.market-lazada .cart { background: #f57224; color: #fff; border-radius: 6px; }
 
-/* ---- Mercado Libre: 1:1 ---- */
-.shop.market-meli .photo-area{aspect-ratio:1/1;width:100%;border:1px solid #e5e7eb}
-.shop.market-meli .shop-nav{background:#ffe600;color:#333}
-.shop.market-meli .search{background:#fff;border:1px solid #ddd}
-.shop.market-meli .brand{color:#333}
-.shop.market-meli .price{color:#333;font-weight:bold}
-.shop.market-meli .stock{color:#00a650}
-.shop.market-meli .cart{background:#3483fa;color:#fff;border-radius:6px}
-.shop.market-meli .rating{color:#3483fa}
+.shop.market-meli .photo-area { aspect-ratio: 1/1; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-meli .shop-nav { background: #ffe600; color: #333; }
+.shop.market-meli .search { background: #fff; border: 1px solid #ddd; }
+.shop.market-meli .brand { color: #333; }
+.shop.market-meli .price { color: #333; font-weight: bold; }
+.shop.market-meli .stock { color: #00a650; }
+.shop.market-meli .cart { background: #3483fa; color: #fff; border-radius: 6px; }
+.shop.market-meli .rating { color: #3483fa; }
 
-/* ---- Noon: 1:1 ---- */
-.shop.market-noon .photo-area{aspect-ratio:1/1;width:100%;border:1px solid #e5e7eb}
-.shop.market-noon .shop-nav{background:#feee00;color:#333}
-.shop.market-noon .search{background:#fff;border:1px solid #ccc}
-.shop.market-noon .brand{color:#333}
-.shop.market-noon .price{color:#f4511e}
-.shop.market-noon .stock{color:#333}
-.shop.market-noon .cart{background:#feee00;color:#333;border-radius:4px;font-weight:bold}
+.shop.market-noon .photo-area { aspect-ratio: 1/1; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-noon .shop-nav { background: #feee00; color: #333; }
+.shop.market-noon .search { background: #fff; border: 1px solid #ccc; }
+.shop.market-noon .brand { color: #333; }
+.shop.market-noon .price { color: #f4511e; }
+.shop.market-noon .stock { color: #333; }
+.shop.market-noon .cart { background: #feee00; color: #333; border-radius: 4px; font-weight: bold; }
 
-/* ---- Trendyol: 2:3 ---- */
-.shop.market-trendyol .photo-area{aspect-ratio:2/3;width:100%;border:1px solid #e5e7eb}
-.shop.market-trendyol .shop-nav{background:#f27a1a;color:#fff}
-.shop.market-trendyol .search{background:#fff;border-radius:4px}
-.shop.market-trendyol .price{color:#f27a1a}
-.shop.market-trendyol .stock{color:#333}
-.shop.market-trendyol .cart{background:#f27a1a;color:#fff;border-radius:4px}
+.shop.market-trendyol .photo-area { aspect-ratio: 2/3; width: 100%; border: 1px solid #e5e7eb; }
+.shop.market-trendyol .shop-nav { background: #f27a1a; color: #fff; }
+.shop.market-trendyol .search { background: #fff; border-radius: 4px; }
+.shop.market-trendyol .price { color: #f27a1a; }
+.shop.market-trendyol .stock { color: #333; }
+.shop.market-trendyol .cart { background: #f27a1a; color: #fff; border-radius: 4px; }
 
-/* ---- Мобильная адаптация магазина ---- */
-.bigphone .shop,.smallphone .shop{font-size:clamp(3px,1.8vw,6px)}
-.bigphone .shop-nav,.smallphone .shop-nav{height:9%;padding:3% 5%}
-.bigphone .shop-body,.smallphone .shop-body{display:block;padding:5%}
-.bigphone .photo-area,.smallphone .photo-area{height:36%;margin-bottom:5%}
-.bigphone .buybox,.smallphone .buybox{
-  border:0;padding:0;margin-top:5%;
-  display:grid;grid-template-columns:1fr 1fr;gap:4%;
-}
-.bigphone .price,.bigphone .stock,
-.smallphone .price,.smallphone .stock{margin:0}
-.bigphone .qty,.smallphone .qty,
-.bigphone .description,.smallphone .description{display:none}
-.bigphone .cart,.smallphone .cart{grid-column:1/3}
+/* Мобильная адаптация магазина */
+.bigphone .shop, .smallphone .shop { font-size: clamp(3px, 1.8vw, 6px); }
+.bigphone .shop-nav, .smallphone .shop-nav { height: 9%; padding: 3% 5%; }
+.bigphone .shop-body, .smallphone .shop-body { display: block; padding: 5%; }
+.bigphone .photo-area, .smallphone .photo-area { height: 36%; margin-bottom: 5%; }
+.bigphone .buybox, .smallphone .buybox { border: 0; padding: 0; margin-top: 5%; display: grid; grid-template-columns: 1fr 1fr; gap: 4%; }
+.bigphone .price, .bigphone .stock, .smallphone .price, .smallphone .stock { margin: 0; }
+.bigphone .qty, .smallphone .qty, .bigphone .description, .smallphone .description { display: none; }
+.bigphone .cart, .smallphone .cart { grid-column: 1/3; }
 
 /* ==========================================================
-   МОДАЛЬНОЕ ОКНО
+   МОДАЛЬНОЕ ОКНО (Liquid Glass)
    ========================================================== */
-.modal{
-  position:fixed;z-index:30;inset:0;display:none;
-  place-items:center;padding:28px;background:#050816dc;
-  backdrop-filter:blur(9px);cursor:zoom-out;
+.modal {
+  position: fixed; z-index: 90; inset: 0; display: none;
+  place-items: center; padding: 28px;
+  background: rgba(0, 20, 30, 0.75);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  cursor: zoom-out;
 }
-.modal.active{display:grid}
-.modal-content{
-  position:relative;width:min(95vw,1400px);height:min(92vh,900px);
-  padding:22px 54px 30px;border:1px solid #ffffff2e;
-  border-radius:24px;background:#131b31;cursor:default;
-  display:grid;place-items:center;overflow:hidden;
+.modal.active { display: grid; }
+.modal-content {
+  position: relative; width: min(95vw, 1400px); height: min(92vh, 900px);
+  padding: 22px 54px 30px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+  cursor: default;
+  display: grid; place-items: center; overflow: hidden;
 }
-.close{
-  position:absolute;z-index:40;right:16px;top:13px;
-  width:34px;height:34px;border:0;border-radius:50%;
-  font-size:25px;line-height:1;color:#fff;
-  background:#ffffff1f;cursor:pointer;
+.close {
+  position: absolute; z-index: 40; right: 16px; top: 13px;
+  width: 36px; height: 36px; border: 1px solid var(--glass-border); border-radius: 50%;
+  font-size: 24px; line-height: 1; color: var(--text);
+  background: rgba(255,255,255,0.1); cursor: pointer;
+  display: grid; place-items: center;
+  transition: background .2s;
 }
-.close:hover{background:#ffffff36}
-.modal .device-card{
-  width:100%;height:100%;padding:0;border:0;
-  background:transparent;box-shadow:none;cursor:default;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  overflow:hidden;
+.close:hover { background: rgba(255,255,255,0.25); }
+.modal .device-card {
+  width: 100%; height: 100%; padding: 0; border: 0;
+  background: transparent; box-shadow: none; cursor: default;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden;
 }
-.modal .device-title{display:flex;margin:0 0 14px;font-size:16px;flex:0 0 auto}
-.modal .device-title span{font-size:13px}
-.modal .stage{
-  width:100%;height:100%;min-height:0;
-  display:grid;place-items:center;overflow:hidden;
-}
-.modal .stage > div{display:grid;place-items:center;max-width:100%;max-height:100%}
-.modal .monitor .bezel{width:min(100%,1200px);padding:.9% .9% 1.4%;border-radius:1.1vmin}
-.modal .monitor .screen{aspect-ratio:16/9;border-radius:.5vmin}
-.modal .laptop .frame{width:min(100%,1100px);padding:.9% .9% 0;border-radius:1.3vmin 1.3vmin 0 0}
-.modal .laptop .screen{aspect-ratio:16/10;border-radius:.6vmin .6vmin 0 0}
-.modal .laptop .base{height:1.2vmin;border-radius:0 0 1vmin 1vmin}
-.modal .tablet .frame{height:min(100%,800px);width:auto;padding:1vmin;border-radius:2.4vmin}
-.modal .tablet .screen{aspect-ratio:3/4;height:100%;width:auto;border-radius:1.5vmin}
-.modal .tablet .shop{font-size:clamp(5px,.9vw,14px)}
-.modal .fold .frame{height:min(100%,800px);width:auto;padding:.9vmin;border-radius:2.6vmin}
-.modal .fold .screen{aspect-ratio:18/19.5;height:100%;width:auto;border-radius:1.8vmin}
-.modal .fold .frame:before,.modal .fold .frame:after{height:.7vmin;border-radius:0 0 .7vmin .7vmin}
-.modal .fold .shop{font-size:clamp(4.5px,.85vw,13px)}
-.modal .bigphone .frame,.modal .smallphone .frame{height:min(100%,800px);width:auto;padding:.8vmin;border-radius:3vmin}
-.modal .bigphone .screen,.modal .smallphone .screen{
-  aspect-ratio:9/19.5;height:100%;width:auto;border-radius:2.4vmin;
-  padding-top:9%;
-}
-.modal .bigphone .screen:before,.modal .smallphone .screen:before{height:1.6vmin;border-radius:1.2vmin}
-.modal .shop{font-size:clamp(6px,1.1vw,18px);height:100%}
+.modal .device-title { display: flex; margin: 0 0 14px; font-size: 16px; flex: 0 0 auto; }
+.modal .device-title span { font-size: 13px; }
+.modal .stage { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.modal .stage > div { display: grid; place-items: center; max-width: 100%; max-height: 100%; }
+.modal .monitor .bezel { width: min(100%, 1200px); padding: .9% .9% 1.4%; border-radius: 1.1vmin; }
+.modal .monitor .screen { aspect-ratio: 16/9; border-radius: .5vmin; }
+.modal .laptop .frame { width: min(100%, 1100px); padding: .9% .9% 0; border-radius: 1.3vmin 1.3vmin 0 0; }
+.modal .laptop .screen { aspect-ratio: 16/10; border-radius: .6vmin .6vmin 0 0; }
+.modal .laptop .base { height: 1.2vmin; border-radius: 0 0 1vmin 1vmin; }
+.modal .tablet .frame { height: min(100%, 800px); width: auto; padding: 1vmin; border-radius: 2.4vmin; }
+.modal .tablet .screen { aspect-ratio: 3/4; height: 100%; width: auto; border-radius: 1.5vmin; }
+.modal .tablet .shop { font-size: clamp(5px, .9vw, 14px); }
+.modal .fold .frame { height: min(100%, 800px); width: auto; padding: .9vmin; border-radius: 2.6vmin; }
+.modal .fold .screen { aspect-ratio: 18/19.5; height: 100%; width: auto; border-radius: 1.8vmin; }
+.modal .fold .frame:before, .modal .fold .frame:after { height: .7vmin; border-radius: 0 0 .7vmin .7vmin; }
+.modal .fold .shop { font-size: clamp(4.5px, .85vw, 13px); }
+.modal .bigphone .frame, .modal .smallphone .frame { height: min(100%, 800px); width: auto; padding: .8vmin; border-radius: 3vmin; }
+.modal .bigphone .screen, .modal .smallphone .screen { aspect-ratio: 9/19.5; height: 100%; width: auto; border-radius: 2.4vmin; padding-top: 9%; }
+.modal .bigphone .screen:before, .modal .smallphone .screen:before { height: 1.6vmin; border-radius: 1.2vmin; }
+.modal .shop { font-size: clamp(6px, 1.1vw, 18px); height: 100%; }
 
-.info{
-  margin-top:25px;padding:16px 20px;
-  border:1px solid var(--line);border-radius:16px;
-  color:#b9c5da;font-size:14px;
+/* Инфо-панель снизу */
+.info-panel {
+  margin-top: var(--sp-4);
+  padding: 16px 24px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  color: var(--text-soft);
+  font-size: 14px;
+  text-align: center;
 }
 
-@media(max-width:1100px){
-  .devices{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Адаптив */
+@media(max-width: 1100px) {
+  .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media(max-width:760px){
-  .page{width:min(100% - 28px,600px);padding-top:36px}
-  .devices{grid-template-columns:1fr}
-  .device-card{padding:18px}
-  .stage{min-height:255px}
-  .modal-content{padding:18px 30px;height:92vh}
-  .modal .device-title{font-size:14px}
-  .market-panel{flex-direction:column;gap:8px}
-  .market-select{width:100%}
+@media(max-width: 760px) {
+  .devices { grid-template-columns: 1fr; }
+  .device-card { padding: 20px 16px; }
+  .stage { min-height: 255px; }
+  .modal-content { padding: 18px 20px; height: 92vh; }
+  .modal .device-title { font-size: 14px; }
+  .market-panel { flex-direction: column; gap: 8px; }
+  .market-select { width: 100%; }
 }
 </style>
 </head>
 <body>
-<main class="page">
-  <header>
+
+<main class="container">
+  <header class="page-header">
     <h1>Предпросмотр фото</h1>
     <p class="lead">Загрузите фото товара и проверьте его отображение в карточке на разных устройствах.</p>
-    <label class="upload" for="fileInput">↑&nbsp; Загрузить изображение</label>
-    <input id="fileInput" type="file" accept="image/*">
-    <span id="status" class="hint">Фото будет вписано в блок товара без обрезки</span>
+  </header>
+
+  <div class="controls-panel">
+    <label class="upload-btn" for="fileInput">
+      <span>↑ Загрузить изображение</span>
+      <input id="fileInput" type="file" accept="image/*">
+    </label>
+    <span id="status" class="status-text">Фото будет вписано в блок товара без обрезки</span>
+
     <div class="market-panel">
       <label for="marketInput">Выбрать Маркетплейс</label>
       <div class="market-select">
@@ -528,23 +538,29 @@ input{display:none}
         </div>
       </div>
     </div>
-  </header>
+  </div>
+
   <section class="devices" id="devices"></section>
-  <div class="info">Нажмите на любое устройство, чтобы открыть его в увеличенном режиме. Фото целиком помещается в блок с сохранением пропорций.</div>
+  
+  <div class="info-panel">
+    Нажмите на любое устройство, чтобы открыть его в увеличенном режиме. Фото целиком помещается в блок с сохранением пропорций.
+  </div>
 </main>
+
 <div id="modal" class="modal">
   <div class="modal-content" id="modalContent">
     <button class="close" id="close" aria-label="Закрыть">×</button>
   </div>
 </div>
+
 <script>
 const data=[
   ['monitor','Стандартный ПК монитор','1920 × 1080'],
   ['laptop','Ноутбук','1440 × 900'],
   ['tablet','Планшет','768 × 1024'],
   ['fold','Складной телефон','1812 × 996'],
-  ['bigphone','Большой iPhone','430 × 932'],
-  ['smallphone','Маленький iPhone','375 × 812']
+  ['bigphone','Большой телефон','430 × 932'], // Переименовано
+  ['smallphone','Маленький телефон','375 × 812'] // Переименовано
 ];
 
 const marketNames={
