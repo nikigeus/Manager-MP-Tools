@@ -7,8 +7,6 @@
 <link rel="stylesheet" href="../css/style.css">
 <style>
   /* ===== Специфика PromptForge ===== */
-  
-  /* Прогресс-бар */
   .progress-bar {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -26,7 +24,6 @@
     box-shadow: 0 0 10px rgba(70, 139, 157, 0.5);
   }
 
-  /* Карточки шагов */
   .step-card {
     background: var(--glass-bg);
     backdrop-filter: blur(24px) saturate(180%);
@@ -38,16 +35,12 @@
     display: none;
     position: relative;
   }
-  .step-card.active {
-    display: block;
-    animation: fadeIn .3s ease;
-  }
+  .step-card.active { display: block; animation: fadeIn .3s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
   .step-title { margin-bottom: var(--sp-1); }
   .step-sub { color: var(--text-soft); margin-bottom: var(--sp-4); font-size: 15px; }
 
-  /* Плитки выбора */
   .tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -64,38 +57,24 @@
     transition: all .2s;
     cursor: pointer;
   }
-  .tile:hover {
-    border-color: rgba(255, 255, 255, 0.5);
-    background: rgba(255, 255, 255, 0.05);
-  }
+  .tile:hover { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.05); }
   .tile.selected {
     border-color: var(--c-soft);
     background: rgba(70, 139, 157, 0.2);
     box-shadow: inset 0 0 0 1px var(--c-soft), 0 0 15px rgba(70, 139, 157, 0.2);
   }
   .tile .check {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
+    position: absolute; top: 12px; right: 12px;
+    width: 20px; height: 20px; border-radius: 50%;
     border: 1px solid var(--glass-border);
-    display: grid;
-    place-items: center;
-    font-size: 12px;
-    color: transparent;
+    display: grid; place-items: center;
+    font-size: 12px; color: transparent;
     background: rgba(0,0,0,0.2);
   }
-  .tile.selected .check {
-    background: var(--c-soft);
-    border-color: var(--c-soft);
-    color: #fff;
-  }
+  .tile.selected .check { background: var(--c-soft); border-color: var(--c-soft); color: #fff; }
   .tile strong { display: block; margin-bottom: 4px; font-size: 15px; color: var(--text); }
   .tile span { color: var(--text-soft); font-size: 13px; line-height: 1.3; display: block; }
 
-  /* Сетка полей */
   .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -103,15 +82,10 @@
   }
   .form-grid .full { grid-column: 1 / -1; }
 
-  /* ===== КАСТОМНЫЙ СЕЛЕКТ (Liquid Glass) ===== */
-  .custom-select {
-    position: relative;
-    user-select: none;
-  }
+  /* Кастомный селект */
+  .custom-select { position: relative; user-select: none; }
   .custom-select-trigger {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: flex; justify-content: space-between; align-items: center;
     padding: 11px 14px;
     background: rgba(0, 20, 30, 0.4);
     border: 1px solid var(--glass-border);
@@ -119,76 +93,42 @@
     cursor: pointer;
     transition: border-color .2s, background .2s;
   }
-  .custom-select-trigger:hover {
-    border-color: var(--c-soft);
-  }
+  .custom-select-trigger:hover { border-color: var(--c-soft); }
   .custom-select.open .custom-select-trigger {
     border-color: var(--c-soft);
     background: rgba(0, 20, 30, 0.6);
     box-shadow: 0 0 0 3px rgba(8, 127, 154, 0.25);
   }
-  .custom-select-trigger .arrow {
-    font-size: 10px;
-    color: var(--c-soft);
-    transition: transform .2s;
-  }
-  .custom-select.open .custom-select-trigger .arrow {
-    transform: rotate(180deg);
-  }
+  .custom-select-trigger .arrow { font-size: 10px; color: var(--c-soft); transition: transform .2s; }
+  .custom-select.open .custom-select-trigger .arrow { transform: rotate(180deg); }
   .custom-select-options {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    right: 0;
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
     background: rgba(0, 54, 74, 0.95);
     backdrop-filter: blur(20px);
     border: 1px solid var(--glass-border);
     border-radius: var(--r-sm);
     box-shadow: var(--glass-shadow);
     z-index: 20;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-5px);
+    opacity: 0; visibility: hidden; transform: translateY(-5px);
     transition: all .2s;
-    max-height: 200px;
-    overflow-y: auto;
+    max-height: 200px; overflow-y: auto;
   }
-  .custom-select.open .custom-select-options {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
+  .custom-select.open .custom-select-options { opacity: 1; visibility: visible; transform: translateY(0); }
   .custom-select-option {
-    padding: 11px 14px;
-    cursor: pointer;
-    color: var(--text-soft);
-    font-size: 14px;
-    transition: background .15s, color .15s;
+    padding: 11px 14px; cursor: pointer; color: var(--text-soft);
+    font-size: 14px; transition: background .15s, color .15s;
   }
-  .custom-select-option:hover {
-    background: rgba(8, 127, 154, 0.3);
-    color: var(--text);
-  }
-  .custom-select-option.selected {
-    background: rgba(70, 139, 157, 0.4);
-    color: var(--text);
-    font-weight: 600;
-  }
+  .custom-select-option:hover { background: rgba(8, 127, 154, 0.3); color: var(--text); }
+  .custom-select-option.selected { background: rgba(70, 139, 157, 0.4); color: var(--text); font-weight: 600; }
 
-  /* Кнопки управления */
   .actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: var(--sp-4);
-    padding-top: var(--sp-4);
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: var(--sp-4); padding-top: var(--sp-4);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 12px; flex-wrap: wrap;
   }
   .actions-right { display: flex; gap: 12px; }
 
-  /* Текст результата */
   .result-box {
     background: rgba(0, 20, 30, 0.6);
     border: 1px solid var(--glass-border);
@@ -198,50 +138,32 @@
   .result-box textarea {
     min-height: 380px;
     font-family: 'JetBrains Mono', 'Consolas', monospace;
-    font-size: 13.5px;
-    line-height: 1.6;
-    background: transparent;
-    border: none;
-    color: #a5d6e0;
-    white-space: pre;
-    padding: 0;
+    font-size: 13.5px; line-height: 1.6;
+    background: transparent; border: none; color: #a5d6e0;
+    white-space: pre; padding: 0;
   }
   .result-box textarea:focus { box-shadow: none; }
 
-  /* Тост */
   .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 28px;
+    position: fixed; left: 50%; bottom: 28px;
     transform: translateX(-50%) translateY(20px);
     background: rgba(0, 54, 74, 0.95);
-    backdrop-filter: blur(16px);
-    color: var(--text);
-    padding: 12px 24px;
-    border-radius: var(--r-pill);
+    backdrop-filter: blur(16px); color: var(--text);
+    padding: 12px 24px; border-radius: var(--r-pill);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
-    opacity: 0;
-    pointer-events: none;
+    opacity: 0; pointer-events: none;
     transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
-    z-index: 100;
-    font-size: 14px;
-    font-weight: 500;
+    z-index: 100; font-size: 14px; font-weight: 500;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* Сводка */
   .summary-list {
-    list-style: none;
-    padding: 0;
-    margin: var(--sp-3) 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    list-style: none; padding: 0; margin: var(--sp-3) 0;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .summary-list li {
-    display: flex;
-    justify-content: space-between;
+    display: flex; justify-content: space-between;
     padding: 10px 14px;
     background: rgba(0, 20, 30, 0.3);
     border-radius: var(--r-sm);
@@ -262,7 +184,6 @@
 <body>
 
 <div class="container">
-  <!-- Шапка -->
   <header class="topbar row between mb-4" style="padding-top: var(--sp-4);">
     <div class="brand row" style="align-items:center; gap:12px;">
       <div class="tool-icon" style="width:44px;height:44px;font-size:22px;background:linear-gradient(135deg,var(--c-mid),var(--c-soft));border-radius:var(--r-md);display:grid;place-items:center;box-shadow:0 4px 15px rgba(8,127,154,.4);">⚡</div>
@@ -271,81 +192,62 @@
         <p style="margin:0;font-size:13px;color:var(--text-soft);">Конструктор промптов для карточек</p>
       </div>
     </div>
-    
     <div style="display:flex; gap:10px; align-items:center;">
-      <button id="testDataBtn" class="btn small ghost" title="Заполнить текущий шаг случайными данными">✨ Тестовые данные</button>
+      <button id="testDataBtn" class="btn small ghost">✨ Тестовые данные</button>
       <a href="../index.html" class="btn small">← На главную</a>
     </div>
   </header>
 
-  <!-- Прогресс -->
   <div class="progress-bar">
     <div class="progress-seg active"></div><div class="progress-seg"></div><div class="progress-seg"></div><div class="progress-seg"></div><div class="progress-seg"></div>
   </div>
 
   <main>
-    <!-- ШАГ 1: Маркетплейс -->
     <section class="step-card active" data-step="1">
       <h2 class="step-title">Шаг 1. Маркетплейс</h2>
       <p class="step-sub">Выберите площадку — её правила будут учтены в промпте.</p>
       <div class="tiles" id="marketplaceTiles"></div>
-      <div class="actions">
-        <div></div>
-        <div class="actions-right"><button class="btn primary" data-next>Далее →</button></div>
-      </div>
+      <div class="actions"><div></div><div class="actions-right"><button class="btn primary" data-next>Далее →</button></div></div>
     </section>
 
-    <!-- ШАГ 2: Задача -->
     <section class="step-card" data-step="2">
       <h2 class="step-title">Шаг 2. Тип задачи</h2>
       <p class="step-sub">Что именно нужно сделать с карточкой товара?</p>
       <div class="tiles" id="taskTiles"></div>
-      <div class="actions">
-        <div><button class="btn ghost" data-prev>← Назад</button></div>
-        <div class="actions-right"><button class="btn primary" data-next>Далее →</button></div>
-      </div>
+      <div class="actions"><div><button class="btn ghost" data-prev>← Назад</button></div><div class="actions-right"><button class="btn primary" data-next>Далее →</button></div></div>
     </section>
 
-    <!-- ШАГ 3: Данные (Динамический) -->
     <section class="step-card" data-step="3">
       <h2 class="step-title">Шаг 3. Данные о товаре</h2>
       <p class="step-sub" id="step3Sub">Заполните информацию о товаре.</p>
-      
-      <div class="form-grid" id="step3Form">
-        <!-- Поля будут вставляться через JS -->
-      </div>
-
-      <div class="actions">
-        <div><button class="btn ghost" data-prev>← Назад</button></div>
-        <div class="actions-right"><button class="btn primary" data-next>Далее →</button></div>
-      </div>
+      <div class="form-grid" id="step3Form"></div>
+      <div class="actions"><div><button class="btn ghost" data-prev>← Назад</button></div><div class="actions-right"><button class="btn primary" data-next>Далее →</button></div></div>
     </section>
 
-    <!-- ШАГ 4: Настройки (Динамический) -->
     <section class="step-card" data-step="4">
       <h2 class="step-title">Шаг 4. Настройки</h2>
       <p class="step-sub" id="step4Sub">Проверьте параметры.</p>
       
-      <!-- Блок для настроек (показывается только для create) -->
       <div class="form-grid" id="step4Settings">
         <div class="field">
           <label>Tone of voice</label>
           <div class="custom-select" id="toneSelect">
-            <div class="custom-select-trigger">
-              <span id="toneLabel">Экспертный</span>
-              <span class="arrow">▼</span>
-            </div>
+            <div class="custom-select-trigger"><span id="toneLabel">Экспертный</span><span class="arrow">▼</span></div>
             <div class="custom-select-options" id="toneOptions"></div>
           </div>
         </div>
         <div class="field">
           <label>Стиль</label>
           <div class="custom-select" id="styleSelect">
-            <div class="custom-select-trigger">
-              <span id="styleLabel">Продающий</span>
-              <span class="arrow">▼</span>
-            </div>
+            <div class="custom-select-trigger"><span id="styleLabel">Продающий</span><span class="arrow">▼</span></div>
             <div class="custom-select-options" id="styleOptions"></div>
+          </div>
+        </div>
+        <div class="field full" id="langField">
+          <label>Язык вывода</label>
+          <div class="custom-select" id="langSelect">
+            <div class="custom-select-trigger"><span id="langLabel">Русский</span><span class="arrow">▼</span></div>
+            <div class="custom-select-options" id="langOptions"></div>
           </div>
         </div>
         <div class="field full">
@@ -360,31 +262,22 @@
         </div>
       </div>
 
-      <!-- Блок для сводки (показывается для остальных) -->
       <div id="step4Summary" style="display:none;">
         <ul class="summary-list" id="summaryList"></ul>
-        <p style="font-size:13px;color:var(--text-dim);margin-top:10px;">* Для этой задачи дополнительные настройки не требуются. Промпт будет сформирован на основе ваших данных.</p>
+        <p style="font-size:13px;color:var(--text-dim);margin-top:10px;">* Для этой задачи дополнительные настройки не требуются.</p>
       </div>
 
-      <div class="actions">
-        <div><button class="btn ghost" data-prev>← Назад</button></div>
-        <div class="actions-right"><button class="btn primary" data-next>Сгенерировать промпт ⚡</button></div>
-      </div>
+      <div class="actions"><div><button class="btn ghost" data-prev>← Назад</button></div><div class="actions-right"><button class="btn primary" data-next>Сгенерировать промпт ⚡</button></div></div>
     </section>
 
-    <!-- ШАГ 5: Результат -->
     <section class="step-card" data-step="5">
       <h2 class="step-title">Шаг 5. Готовый промпт</h2>
       <p class="step-sub">Скопируйте текст и вставьте в любой ИИ-ассистент.</p>
-      
-      <div class="result-box">
-        <textarea id="promptOutput" readonly spellcheck="false"></textarea>
-      </div>
+      <div class="result-box"><textarea id="promptOutput" readonly spellcheck="false"></textarea></div>
       <div class="row between mb-4" style="font-size:13px;color:var(--text-dim);">
         <span id="charCount">0 символов</span>
         <span>Промпт сформирован локально</span>
       </div>
-
       <div class="actions" style="justify-content:flex-start; border-top:none; padding-top:0;">
         <button class="btn primary" id="copyBtn">Скопировать</button>
         <button class="btn ghost" data-prev>← Назад к настройкам</button>
@@ -403,24 +296,24 @@
    СПРАВОЧНИКИ
 ========================================================= */
 const MARKETPLACES = {
-  wb: { name: "Wildberries", titleLimit: 60, descLimit: 5000, rules: "Без эмодзи, CAPS LOCK, ссылок и контактов." },
-  ozon: { name: "Ozon", titleLimit: 255, descLimit: 6000, rules: "Заголовок: Тип + Бренд + Модель + Характеристика." },
-  yamarket: { name: "Яндекс.Маркет", titleLimit: 150, descLimit: 3000, rules: "Официально-деловой стиль, только факты." },
-  megamarket: { name: "Мегамаркет", titleLimit: 200, descLimit: 4000, rules: "Акцент на выгоде, четкая структура." },
-  amazon: { name: "Amazon", titleLimit: 200, descLimit: 2000, rules: "Bullet points обязательны. Без промо-текста." },
-  ebay: { name: "eBay", titleLimit: 80, descLimit: 500000, rules: "Заголовок строго до 80 символов. Без спама." },
-  walmart: { name: "Walmart", titleLimit: 100, descLimit: 4000, rules: "Без промо-слов и эмодзи." },
-  alibaba: { name: "Alibaba", titleLimit: 128, descLimit: 5000, rules: "B2B стиль. Акцент на MOQ, спецификациях." },
-  jd: { name: "JD.com", titleLimit: 60, descLimit: 2000, rules: "Строгий лимит заголовка." },
-  tmall: { name: "Tmall", titleLimit: 60, descLimit: 2500, rules: "Премиум-позиционирование." },
-  rakuten: { name: "Rakuten", titleLimit: 255, descLimit: 10000, rules: "Разрешен эмоциональный стиль." },
-  lazada: { name: "Lazada", titleLimit: 255, descLimit: 3000, rules: "Без запрещенных слов (Best, Free)." },
-  shopee: { name: "Shopee", titleLimit: 120, descLimit: 3000, rules: "Описание структурировано по пунктам." },
-  meli: { name: "Mercado Libre", titleLimit: 60, descLimit: 5000, rules: "Запрещены эмодзи и ссылки." },
-  jumia: { name: "Jumia", titleLimit: 150, descLimit: 4000, rules: "Простой и понятный язык." },
-  konga: { name: "Konga", titleLimit: 150, descLimit: 4000, rules: "Прямой стиль, акцент на выгоде." },
-  noon: { name: "Noon", titleLimit: 150, descLimit: 5000, rules: "Без агрессивной рекламы." },
-  universal: { name: "Универсальный", titleLimit: 200, descLimit: 4000, rules: "Ясность, структура, польза." }
+  wb: { name: "Wildberries", titleLimit: 60, descLimit: 5000, rules: "Без эмодзи, CAPS LOCK, ссылок и контактов.", langs: ["Русский"] },
+  ozon: { name: "Ozon", titleLimit: 255, descLimit: 6000, rules: "Заголовок: Тип + Бренд + Модель + Характеристика.", langs: ["Русский"] },
+  yamarket: { name: "Яндекс.Маркет", titleLimit: 150, descLimit: 3000, rules: "Официально-деловой стиль, только факты.", langs: ["Русский"] },
+  megamarket: { name: "Мегамаркет", titleLimit: 200, descLimit: 4000, rules: "Акцент на выгоде, четкая структура.", langs: ["Русский"] },
+  amazon: { name: "Amazon", titleLimit: 200, descLimit: 2000, rules: "Bullet points обязательны. Без промо-текста.", langs: ["English (US)", "English (UK)", "Deutsch", "Français", "Italiano", "Español"] },
+  ebay: { name: "eBay", titleLimit: 80, descLimit: 500000, rules: "Заголовок строго до 80 символов. Без спама.", langs: ["English (US)", "English (UK)", "Deutsch", "Français", "Italiano", "Español", "中文 (繁體)"] },
+  walmart: { name: "Walmart", titleLimit: 100, descLimit: 4000, rules: "Без промо-слов и эмодзи. Только English.", langs: ["English (US)"] },
+  alibaba: { name: "Alibaba", titleLimit: 128, descLimit: 5000, rules: "B2B стиль. Акцент на MOQ, спецификациях.", langs: ["English"] },
+  jd: { name: "JD.com", titleLimit: 60, descLimit: 2000, rules: "Строгий лимит заголовка. Simplified Chinese.", langs: ["中文 (简体)"] },
+  tmall: { name: "Tmall", titleLimit: 60, descLimit: 2500, rules: "Премиум-позиционирование. Simplified Chinese.", langs: ["中文 (简体)"] },
+  rakuten: { name: "Rakuten", titleLimit: 255, descLimit: 10000, rules: "Разрешен эмоциональный стиль. Japanese.", langs: ["日本語"] },
+  lazada: { name: "Lazada", titleLimit: 255, descLimit: 3000, rules: "Без запрещенных слов (Best, Free).", langs: ["English", "Bahasa Melayu", "ไทย", "Tiếng Việt", "Bahasa Indonesia", "Filipino"] },
+  shopee: { name: "Shopee", titleLimit: 120, descLimit: 3000, rules: "Описание структурировано по пунктам.", langs: ["English", "Bahasa Melayu", "ไทย", "Tiếng Việt", "Bahasa Indonesia", "Filipino", "中文 (繁體)"] },
+  meli: { name: "Mercado Libre", titleLimit: 60, descLimit: 5000, rules: "Запрещены эмодзи и ссылки.", langs: ["Español", "Português (Brasil)"] },
+  jumia: { name: "Jumia", titleLimit: 150, descLimit: 4000, rules: "Простой и понятный язык. English / French.", langs: ["English", "Français"] },
+  konga: { name: "Konga", titleLimit: 150, descLimit: 4000, rules: "Прямой стиль, акцент на выгоде. English.", langs: ["English"] },
+  noon: { name: "Noon", titleLimit: 150, descLimit: 5000, rules: "Без агрессивной рекламы. English / Arabic.", langs: ["English", "العربية"] },
+  universal: { name: "Универсальный", titleLimit: 200, descLimit: 4000, rules: "Ясность, структура, польза.", langs: ["Русский", "English"] }
 };
 
 const TASKS = {
@@ -436,7 +329,7 @@ const TONES = ["Дружелюбный", "Экспертный", "Премиум
 const STYLES = ["Продающий", "Информативный", "Технический"];
 
 /* =========================================================
-   СОСТОЯНИЕ И DOM
+   СОСТОЯНИЕ
 ========================================================= */
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -448,7 +341,8 @@ let currentStep = 1;
 let state = {
   marketplace: "", task: "",
   category: "", title: "", brand: "", keywords: "", features: "", audience: "", usp: "", oldText: "",
-  tone: "Экспертный", style: "Продающий", useEmoji: false, forbidden: ""
+  tone: "Экспертный", style: "Продающий", useEmoji: false, forbidden: "",
+  language: "Русский"
 };
 
 /* =========================================================
@@ -468,8 +362,7 @@ function getTask() { return TASKS[state.task] || TASKS.create; }
    ОТРИСОВКА
 ========================================================= */
 function renderMarketplaces() {
-  const c = $("#marketplaceTiles");
-  c.innerHTML = Object.entries(MARKETPLACES).map(([k, v]) => `
+  $("#marketplaceTiles").innerHTML = Object.entries(MARKETPLACES).map(([k, v]) => `
     <button type="button" class="tile" data-value="${k}">
       <span class="check">✓</span>
       <strong>${v.name}</strong>
@@ -479,8 +372,7 @@ function renderMarketplaces() {
 }
 
 function renderTasks() {
-  const c = $("#taskTiles");
-  c.innerHTML = Object.entries(TASKS).map(([k, v]) => `
+  $("#taskTiles").innerHTML = Object.entries(TASKS).map(([k, v]) => `
     <button type="button" class="tile" data-value="${k}">
       <span class="check">✓</span>
       <strong>${v.label}</strong>
@@ -488,19 +380,15 @@ function renderTasks() {
   `).join("");
 }
 
-// Инициализация кастомных селектов
 function initCustomSelect(containerId, options, labelId, onChange) {
   const container = document.getElementById(containerId);
   const optionsContainer = document.getElementById(containerId.replace('Select', 'Options'));
   const label = document.getElementById(labelId);
   
-  optionsContainer.innerHTML = options.map(opt => 
-    `<div class="custom-select-option" data-value="${opt}">${opt}</div>`
-  ).join("");
+  optionsContainer.innerHTML = options.map(opt => `<div class="custom-select-option" data-value="${opt}">${opt}</div>`).join("");
 
   container.querySelector(".custom-select-trigger").addEventListener("click", (e) => {
     e.stopPropagation();
-    // Закрываем другие
     $$(".custom-select").forEach(c => { if (c !== container) c.classList.remove("open"); });
     container.classList.toggle("open");
   });
@@ -509,7 +397,6 @@ function initCustomSelect(containerId, options, labelId, onChange) {
     const opt = e.target.closest(".custom-select-option");
     if (!opt) return;
     const val = opt.dataset.value;
-    
     label.textContent = val;
     optionsContainer.querySelectorAll(".custom-select-option").forEach(o => o.classList.toggle("selected", o.dataset.value === val));
     container.classList.remove("open");
@@ -517,28 +404,43 @@ function initCustomSelect(containerId, options, labelId, onChange) {
   });
 }
 
+function updateLanguageSelect() {
+  const market = getMarket();
+  const langs = market.langs || ["English"];
+  
+  // Если язык текущего выбора не входит в список — сбрасываем на первый
+  if (!langs.includes(state.language)) {
+    state.language = langs[0];
+  }
+  
+  const label = document.getElementById("langLabel");
+  const optionsContainer = document.getElementById("langOptions");
+  
+  if (label) label.textContent = state.language;
+  if (optionsContainer) {
+    optionsContainer.innerHTML = langs.map(l => `<div class="custom-select-option ${l === state.language ? 'selected' : ''}" data-value="${l}">${l}</div>`).join("");
+  }
+}
+
 function renderSelects() {
   initCustomSelect("toneSelect", TONES, "toneLabel", (val) => { state.tone = val; });
   initCustomSelect("styleSelect", STYLES, "styleLabel", (val) => { state.style = val; });
+  initCustomSelect("langSelect", getMarket().langs, "langLabel", (val) => { state.language = val; });
   
-  // Установка начальных значений
   document.querySelector(`#toneOptions [data-value="${state.tone}"]`)?.classList.add("selected");
   document.querySelector(`#styleOptions [data-value="${state.style}"]`)?.classList.add("selected");
+  updateLanguageSelect();
 }
 
-// Закрытие селектов по клику вне
-document.addEventListener("click", () => {
-  $$(".custom-select").forEach(c => c.classList.remove("open"));
-});
+document.addEventListener("click", () => { $$(".custom-select").forEach(c => c.classList.remove("open")); });
 
 /* =========================================================
-   ДИНАМИКА ШАГА 3 И ШАГА 4
+   ДИНАМИКА ШАГОВ
 ========================================================= */
 function updateStep3() {
   const task = state.task;
   const form = $("#step3Form");
   const sub = $("#step3Sub");
-  
   let html = "";
   
   if (task === "create") {
@@ -557,7 +459,7 @@ function updateStep3() {
     sub.textContent = "Вставьте текущий текст карточки, который нужно обработать.";
     html = `
       <div class="field full"><label>Текущий текст карточки *</label><textarea id="oldText" style="min-height:200px;" placeholder="Вставьте сюда заголовок и описание...">${state.oldText}</textarea><div class="error-text" id="err-oldText"></div></div>
-      <div class="field full"><label>Дополнительные пожелания (опционально)</label><textarea id="features" placeholder="Что именно улучшить?">${state.features}</textarea></div>
+      <div class="field full"><label>Дополнительные пожелания</label><textarea id="features" placeholder="Что именно улучшить?">${state.features}</textarea></div>
     `;
   }
   else if (task === "seo") {
@@ -569,7 +471,6 @@ function updateStep3() {
   }
 
   form.innerHTML = html;
-  
   form.querySelectorAll("input, textarea").forEach(el => {
     el.addEventListener("input", (e) => {
       if (state[e.target.id] !== undefined) state[e.target.id] = e.target.value;
@@ -585,7 +486,8 @@ function updateStep4() {
   if (task.needsSettings) {
     settingsBlock.style.display = "grid";
     summaryBlock.style.display = "none";
-    $("#step4Sub").textContent = "Задайте стиль и ограничения для новой карточки.";
+    $("#step4Sub").textContent = "Задайте стиль, язык и ограничения для новой карточки.";
+    updateLanguageSelect();
   } else {
     settingsBlock.style.display = "none";
     summaryBlock.style.display = "block";
@@ -595,6 +497,7 @@ function updateStep4() {
     $("#summaryList").innerHTML = `
       <li><span>Площадка</span> <strong>${market.name}</strong></li>
       <li><span>Задача</span> <strong>${task.label}</strong></li>
+      <li><span>Язык вывода</span> <strong>${state.language}</strong></li>
       <li><span>Лимит заголовка</span> <strong>${market.titleLimit} симв.</strong></li>
       <li><span>Лимит описания</span> <strong>${market.descLimit} симв.</strong></li>
     `;
@@ -606,7 +509,6 @@ function updateStep4() {
 ========================================================= */
 function setStep(step) {
   currentStep = Math.min(Math.max(step, 1), 5);
-  
   steps.forEach(s => s.classList.toggle("active", Number(s.dataset.step) === currentStep));
   progressSegs.forEach((seg, i) => seg.classList.toggle("active", i < currentStep));
   
@@ -629,15 +531,13 @@ function validateStep(step) {
     if (state.task === "create") {
       if (!state.category) { $("#err-category").textContent = "Обязательное поле"; $("#category").classList.add("invalid"); valid = false; }
       if (!state.title) { $("#err-title").textContent = "Обязательное поле"; $("#title").classList.add("invalid"); valid = false; }
-      if (!valid) showToast("Заполните обязательные поля");
     } else if (state.task === "seo") {
       if (!state.oldText) { $("#err-oldText").textContent = "Вставьте текст"; $("#oldText").classList.add("invalid"); valid = false; }
       if (!state.keywords) { $("#err-keywords").textContent = "Укажите ключевые слова"; $("#keywords").classList.add("invalid"); valid = false; }
-      if (!valid) showToast("Заполните обязательные поля");
     } else {
       if (!state.oldText) { $("#err-oldText").textContent = "Вставьте текст"; $("#oldText").classList.add("invalid"); valid = false; }
-      if (!valid) showToast("Вставьте текст для обработки");
     }
+    if (!valid) showToast("Заполните обязательные поля");
   }
   return valid;
 }
@@ -652,7 +552,7 @@ function generatePrompt() {
   
   parts.push(`[РОЛЬ]\nТы — профессиональный копирайтер и SEO-специалист по маркетплейсу ${market.name}.`);
   
-  let context = `[КОНТЕКСТ]\nМаркетплейс: ${market.name}\nПравила площадки: ${market.rules}\nЛимит заголовка: строго до ${market.titleLimit} символов.\nЛимит описания: до ${market.descLimit} символов.`;
+  let context = `[КОНТЕКСТ]\nМаркетплейс: ${market.name}\nПравила площадки: ${market.rules}\nЛимит заголовка: строго до ${market.titleLimit} символов.\nЛимит описания: до ${market.descLimit} символов.\nЯзык вывода: ${state.language}.`;
   if (state.audience) context += `\nЦелевая аудитория: ${state.audience}`;
   parts.push(context);
   
@@ -663,18 +563,19 @@ function generatePrompt() {
     input += `\nНазвание: ${state.title}\nБренд: ${state.brand || "не указан"}\nХарактеристики: ${state.features || "не указаны"}\nПреимущества: ${state.usp || "не указаны"}\nКлючевые слова: ${state.keywords || "не указаны"}`;
   } else {
     input += `\nТекущий текст карточки:\n"""\n${state.oldText}\n"""`;
-    if (state.keywords) input += `\nКлючевые слова для SEO: ${state.keywords}`;
+    if (state.keywords) input += `\nКлючевые слова: ${state.keywords}`;
     if (state.features) input += `\nПожелания: ${state.features}`;
   }
   parts.push(input);
   
   let req = `[ТРЕБОВАНИЯ К РЕЗУЛЬТАТУ]`;
+  req += `\n- Язык: ${state.language}.`;
   if (task.needsSettings) {
     req += `\n- Стиль: ${state.style}\n- Tone of voice: ${state.tone}\n- Эмодзи: ${state.useEmoji ? "разрешены" : "запрещены"}\n- Избегать: ${state.forbidden || "воды, общих фраз"}`;
   } else {
     req += `\n- Сохрани все достоверные факты.\n- Соблюдай лимиты площадки.`;
   }
-  req += `\n- Формат вывода: простой текст (без Markdown, без JSON).`;
+  req += `\n- Формат вывода: простой текст (без Markdown).`;
   parts.push(req);
   
   parts.push(`[ВЫВОД]\nВерни готовый текст карточки. Без пояснений.`);
@@ -685,20 +586,21 @@ function generatePrompt() {
 }
 
 /* =========================================================
-   ТЕСТОВЫЕ ДАННЫЕ (ПОШАГОВО)
+   ТЕСТОВЫЕ ДАННЫЕ
 ========================================================= */
 function fillTestData() {
   if (currentStep === 1) {
     const keys = Object.keys(MARKETPLACES);
     state.marketplace = keys[Math.floor(Math.random() * keys.length)];
     $$("#marketplaceTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.marketplace));
-    showToast(`Выбран маркетплейс: ${getMarket().name}`);
+    showToast(`Выбран: ${getMarket().name}`);
+    updateLanguageSelect();
   } 
   else if (currentStep === 2) {
     const keys = Object.keys(TASKS);
     state.task = keys[Math.floor(Math.random() * keys.length)];
     $$("#taskTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.task));
-    showToast(`Выбрана задача: ${getTask().label}`);
+    showToast(`Задача: ${getTask().label}`);
   } 
   else if (currentStep === 3) {
     if (state.task === "create") {
@@ -715,19 +617,15 @@ function fillTestData() {
       state.features = "Сделать текст более экспертным";
     }
     updateStep3();
-    showToast("✨ Поля шага 3 заполнены тестовыми данными");
+    showToast("✨ Поля шага 3 заполнены");
   } 
   else if (currentStep === 4) {
-    if (!getTask().needsSettings) {
-      showToast("Для этой задачи настройки не требуются");
-      return;
-    }
+    if (!getTask().needsSettings) { showToast("Для этой задачи настройки не требуются"); return; }
     state.tone = TONES[Math.floor(Math.random() * TONES.length)];
     state.style = STYLES[Math.floor(Math.random() * STYLES.length)];
     state.useEmoji = Math.random() > 0.5;
     state.forbidden = "лучший, №1, дешево";
     
-    // Обновляем UI кастомных селектов
     $("#toneLabel").textContent = state.tone;
     $("#styleLabel").textContent = state.style;
     $$("#toneOptions .custom-select-option").forEach(o => o.classList.toggle("selected", o.dataset.value === state.tone));
@@ -735,23 +633,18 @@ function fillTestData() {
     $("#useEmoji").checked = state.useEmoji;
     $("#forbidden").value = state.forbidden;
     
-    showToast("✨ Настройки заполнены тестовыми данными");
+    updateLanguageSelect();
+    showToast("✨ Настройки заполнены");
   } 
-  else {
-    showToast("На этом шаге нечего заполнять");
-  }
+  else { showToast("На этом шаге нечего заполнять"); }
 }
 
 /* =========================================================
    СОБЫТИЯ
 ========================================================= */
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-next]")) {
-    if (validateStep(currentStep)) setStep(currentStep + 1);
-  }
-  if (e.target.closest("[data-prev]")) {
-    setStep(currentStep - 1);
-  }
+  if (e.target.closest("[data-next]")) { if (validateStep(currentStep)) setStep(currentStep + 1); }
+  if (e.target.closest("[data-prev]")) { setStep(currentStep - 1); }
 });
 
 $("#marketplaceTiles").addEventListener("click", e => {
@@ -759,6 +652,7 @@ $("#marketplaceTiles").addEventListener("click", e => {
   if (!tile) return;
   state.marketplace = tile.dataset.value;
   $$("#marketplaceTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.marketplace));
+  updateLanguageSelect();
 });
 
 $("#taskTiles").addEventListener("click", e => {
@@ -768,38 +662,24 @@ $("#taskTiles").addEventListener("click", e => {
   $$("#taskTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.task));
 });
 
-["forbidden"].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.addEventListener("input", e => { state[id] = e.target.value; });
-});
+$("#forbidden").addEventListener("input", e => { state.forbidden = e.target.value; });
 $("#useEmoji").addEventListener("change", e => { state.useEmoji = e.target.checked; });
-
 $("#testDataBtn").addEventListener("click", fillTestData);
 
 $("#copyBtn").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText($("#promptOutput").value);
-    showToast("Промпт скопирован!");
-  } catch (err) {
-    $("#promptOutput").select();
-    document.execCommand("copy");
-    showToast("Промпт скопирован!");
-  }
+  try { await navigator.clipboard.writeText($("#promptOutput").value); showToast("Скопировано!"); }
+  catch (err) { $("#promptOutput").select(); document.execCommand("copy"); showToast("Скопировано!"); }
 });
 
 $("#resetBtn").addEventListener("click", () => {
   if (!confirm("Сбросить все данные?")) return;
-  state = {
-    marketplace: "", task: "", category: "", title: "", brand: "", keywords: "", features: "", audience: "", usp: "", oldText: "", tone: "Экспертный", style: "Продающий", useEmoji: false, forbidden: ""
-  };
+  state = { marketplace: "", task: "", category: "", title: "", brand: "", keywords: "", features: "", audience: "", usp: "", oldText: "", tone: "Экспертный", style: "Продающий", useEmoji: false, forbidden: "", language: "Русский" };
   $$(".tile").forEach(t => t.classList.remove("selected"));
   setStep(1);
   showToast("Форма сброшена");
 });
 
-/* =========================================================
-   ИНИЦИАЛИЗАЦИЯ
-========================================================= */
+/* Инициализация */
 renderMarketplaces();
 renderTasks();
 renderSelects();
