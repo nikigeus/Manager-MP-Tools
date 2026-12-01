@@ -8,7 +8,6 @@
     <style>
         /* ===== Специфика TextFixer ===== */
         
-        /* Контейнер для рабочих панелей */
         .fixer-workspace {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -26,10 +25,15 @@
             border-radius: var(--r-lg);
             box-shadow: var(--glass-shadow);
             overflow: hidden;
-            transition: border-color var(--dur) var(--ease);
+            transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
         }
         .panel:hover {
             border-color: rgba(70, 139, 157, 0.4);
+        }
+        
+        /* Когда направление перевернуто, выделяем правую панель как ввод */
+        .fixer-workspace.reversed .panel.input-panel {
+            border-color: var(--c-soft);
         }
 
         .panel-header {
@@ -56,6 +60,27 @@
         .dot.blue { background: var(--c-soft); box-shadow: 0 0 8px var(--c-soft); }
         .dot.green { background: #2ee6a8; box-shadow: 0 0 8px #2ee6a8; }
 
+        /* Кнопка смены направления */
+        .swap-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r-pill);
+            padding: 6px 12px;
+            color: var(--text-soft);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .swap-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--text);
+        }
+
         .panel-action {
             font-size: 12px;
             color: var(--text-dim);
@@ -77,7 +102,6 @@
             display: flex;
         }
 
-        /* Текстовые поля */
         .fixer-textarea {
             width: 100%;
             min-height: 350px;
@@ -91,12 +115,8 @@
             resize: none;
             outline: none;
         }
-        .fixer-textarea::placeholder {
-            color: var(--text-dim);
-            font-style: italic;
-        }
+        .fixer-textarea::placeholder { color: var(--text-dim); font-style: italic; }
         
-        /* Блок результата */
         .fixer-output {
             width: 100%;
             min-height: 350px;
@@ -109,7 +129,6 @@
             overflow-y: auto;
         }
 
-        /* Кастомный скроллбар */
         .fixer-textarea::-webkit-scrollbar,
         .fixer-output::-webkit-scrollbar { width: 8px; }
         .fixer-textarea::-webkit-scrollbar-track,
@@ -120,7 +139,6 @@
             border-radius: 4px;
         }
 
-        /* Счетчик символов */
         .char-count {
             position: absolute;
             bottom: 12px;
@@ -131,7 +149,6 @@
             pointer-events: none;
         }
 
-        /* Табы режимов */
         .mode-tabs {
             display: inline-flex;
             gap: 4px;
@@ -152,16 +169,13 @@
             cursor: pointer;
             transition: all .2s ease;
         }
-        .mode-tab:hover {
-            color: var(--text);
-        }
+        .mode-tab:hover { color: var(--text); }
         .mode-tab.active {
             background: linear-gradient(135deg, var(--c-mid), var(--c-soft));
             color: #fff;
             box-shadow: 0 4px 12px rgba(8, 127, 154, 0.3);
         }
 
-        /* Инфо-подсказки внизу */
         .features-row {
             display: flex;
             flex-wrap: wrap;
@@ -183,19 +197,14 @@
         }
 
         @media (max-width: 900px) {
-            .fixer-workspace {
-                grid-template-columns: 1fr;
-            }
-            .fixer-textarea, .fixer-output {
-                min-height: 250px;
-            }
+            .fixer-workspace { grid-template-columns: 1fr; }
+            .fixer-textarea, .fixer-output { min-height: 250px; }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <!-- Шапка -->
     <header class="topbar row between mb-4" style="padding-top: var(--sp-4);">
         <div class="brand row" style="align-items:center; gap:12px;">
             <div class="tool-icon" style="width:44px;height:44px;font-size:22px;background:linear-gradient(135deg,var(--c-mid),var(--c-soft));border-radius:var(--r-md);display:grid;place-items:center;box-shadow:0 4px 15px rgba(8,127,154,.4);">✍️</div>
@@ -204,32 +213,24 @@
                 <p style="margin:0;font-size:13px;color:var(--text-soft);">Исправление раскладки и транслита</p>
             </div>
         </div>
-        
         <div style="display:flex; gap:10px; align-items:center;">
             <button id="exampleBtn" class="btn small ghost">✨ Пример</button>
             <a href="../index.html" class="btn small">← На главную</a>
         </div>
     </header>
 
-    <!-- Заголовок -->
     <div class="page-header" style="padding-top:0; padding-bottom: var(--sp-3);">
-        <h2 class="text-transparent bg-clip-text bg-gradient-to-r from-white to-[#a5d6e0]" style="background: linear-gradient(90deg, #fff, #a5d6e0); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Исправь текст</h2>
+        <h2 style="background: linear-gradient(90deg, #fff, #a5d6e0); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Исправь текст</h2>
         <p>Выберите режим и вставьте текст для мгновенного исправления</p>
     </div>
 
-    <!-- Переключатель режимов -->
     <div class="row center">
         <div class="mode-tabs">
-            <button class="mode-tab active" id="btn-layout" onclick="setMode('layout')">
-                Раскладка клавиатуры
-            </button>
-            <button class="mode-tab" id="btn-translit" onclick="setMode('translit')">
-                Транслитерация
-            </button>
+            <button class="mode-tab active" id="btn-layout" onclick="setMode('layout')">Раскладка клавиатуры</button>
+            <button class="mode-tab" id="btn-translit" onclick="setMode('translit')">Транслитерация</button>
         </div>
     </div>
 
-    <!-- Описание режима -->
     <div class="text-center mb-4" style="min-height: 24px;">
         <p id="mode-description" style="font-size: 14px; color: var(--text-soft);">
             Исправляет текст, набранный в неправильной раскладке (например, "Ghbdtn" → "Привет")
@@ -237,52 +238,52 @@
     </div>
 
     <!-- Рабочая область -->
-    <div class="fixer-workspace">
+    <div class="fixer-workspace" id="workspace">
         
-        <!-- Левая панель (Ввод) -->
-        <div class="panel">
+        <!-- Левая панель -->
+        <div class="panel" id="leftPanel">
             <div class="panel-header">
                 <div class="panel-title">
-                    <span class="dot blue"></span>
-                    <span id="input-label">Ввод (Неправильная раскладка)</span>
+                    <span class="dot" id="leftDot"></span>
+                    <span id="leftLabel">Ввод (Неправильная раскладка)</span>
                 </div>
-                <button class="panel-action red" onclick="clearText()">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                    Очистить
-                </button>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <!-- Кнопка смены направления (видна только в режиме транслита) -->
+                    <button class="swap-btn" id="swapBtn" onclick="toggleDirection()" style="display:none;">
+                        <span>⟷</span> <span id="swapText">Сменить</span>
+                    </button>
+                    <button class="panel-action red" id="clearBtn" onclick="clearText()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Очистить
+                    </button>
+                </div>
             </div>
-            <div class="panel-body">
-                <textarea 
-                    id="inputText" 
-                    class="fixer-textarea" 
-                    placeholder="Введите текст здесь..."
-                    spellcheck="false"></textarea>
-                <div class="char-count" id="inputStats">0 симв.</div>
+            <div class="panel-body" id="leftBody">
+                <!-- Сюда будет рендериться либо textarea, либо div -->
             </div>
         </div>
 
-        <!-- Правая панель (Результат) -->
-        <div class="panel">
+        <!-- Правая панель -->
+        <div class="panel" id="rightPanel">
             <div class="panel-header">
                 <div class="panel-title">
-                    <span class="dot green"></span>
-                    <span id="output-label">Результат (Русский)</span>
+                    <span class="dot" id="rightDot"></span>
+                    <span id="rightLabel">Результат (Русский)</span>
                 </div>
-                <button class="panel-action green" id="copyBtn" onclick="copyResult()">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                    Копировать
-                </button>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button class="panel-action green" id="copyBtn" onclick="copyResult()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        Копировать
+                    </button>
+                </div>
             </div>
-            <div class="panel-body">
-                <div id="outputText" class="fixer-output">
-                    <span style="color: var(--text-dim); font-style: italic;">Результат появится здесь...</span>
-                </div>
+            <div class="panel-body" id="rightBody">
+                <!-- Сюда будет рендериться либо textarea, либо div -->
             </div>
         </div>
 
     </div>
 
-    <!-- Инфо-блок -->
     <div class="features-row">
         <div class="feature-pill">
             <span class="dot green" style="width:6px;height:6px;animation:pulse 2s infinite;"></span>
@@ -293,14 +294,13 @@
             Мгновенный результат
         </div>
     </div>
-
 </div>
 
 <script>
     // --- Configuration & Data ---
     let currentMode = 'layout';
+    let translitDirection = 'latin-to-cyrillic'; // 'latin-to-cyrillic' или 'cyrillic-to-latin'
 
-    // Keyboard Layout Mapping (English -> Russian)
     const layoutMap = {
         '`': 'ё', 'q': 'й', 'w': 'ц', 'e': 'у', 'r': 'к', 't': 'е', 'y': 'н', 'u': 'г',
         'i': 'ш', 'o': 'щ', 'p': 'з', '[': 'х', ']': 'ъ', 'a': 'ф', 's': 'ы', 'd': 'в',
@@ -311,14 +311,13 @@
         'I': 'Ш', 'O': 'Щ', 'P': 'З', '{': 'Х', '}': 'Ъ', 'A': 'Ф', 'S': 'Ы', 'D': 'В',
         'F': 'А', 'G': 'П', 'H': 'Р', 'J': 'О', 'K': 'Л', 'L': 'Д', ':': 'Ж', '"': 'Э',
         'Z': 'Я', 'X': 'Ч', 'C': 'С', 'V': 'М', 'B': 'И', 'N': 'Т', 'M': 'Ь', '<': 'Б',
-        '>': 'Ю', '?': ',',
-        '@': '"', '#': '№', '$': ';', '^': ':', '&': '?', '|': '/', 
+        '>': 'Ю', '?': ',', '@': '"', '#': '№', '$': ';', '^': ':', '&': '?', '|': '/', 
         '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '0': '0',
         '-': '-', '=': '='
     };
 
-    // Transliteration Mapping
-    const translitMap = [
+    // Для перевода с латиницы на кириллицу (прямая транслитерация)
+    const translitMapL2C = [
         { l: 'YE', c: 'Е' }, { l: 'YO', c: 'Ё' }, { l: 'ZH', c: 'Ж' }, { l: 'KH', c: 'Х' }, { l: 'TS', c: 'Ц' }, 
         { l: 'CH', c: 'Ч' }, { l: 'SH', c: 'Ш' }, { l: 'SHCH', c: 'Щ' }, { l: 'YU', c: 'Ю' }, { l: 'YA', c: 'Я' }, 
         { l: 'IY', c: 'ИЙ' }, { l: 'YI', c: 'Ы' }, { l: 'YY', c: 'ЫЙ' }, { l: 'IJ', c: 'Й' }, { l: 'KS', c: 'КС' }, { l: 'UI', c: 'УЙ' },
@@ -336,17 +335,33 @@
         { l: 'l', c: 'л' }, { l: 'm', c: 'м' }, { l: 'n', c: 'н' }, { l: 'o', c: 'о' }, { l: 'p', c: 'п' }, 
         { l: 'r', c: 'р' }, { l: 's', c: 'с' }, { l: 't', c: 'т' }, { l: 'u', c: 'у' }, { l: 'f', c: 'ф' }, 
         { l: 'y', c: 'ы' }, { l: 'x', c: 'х' }, { l: 'c', c: 'ц' }, { l: 'w', c: 'в' }, { l: 'q', c: 'к' }, { l: 'h', c: 'х' }
-    ];
-    translitMap.sort((a, b) => b.l.length - a.l.length);
+    ].sort((a, b) => b.l.length - a.l.length);
+
+    // Для перевода с кириллицы на латиницу (обратная транслитерация)
+    // Для простоты и предсказуемости берем базовые правила
+    const translitMapC2L = {
+        'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh', 'з': 'z',
+        'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r',
+        'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
+        'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+        'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'G', 'Д': 'D', 'Е': 'E', 'Ё': 'E', 'Ж': 'Zh', 'З': 'Z',
+        'И': 'I', 'Й': 'Y', 'К': 'K', 'Л': 'L', 'М': 'M', 'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R',
+        'С': 'S', 'Т': 'T', 'У': 'U', 'Ф': 'F', 'Х': 'Kh', 'Ц': 'Ts', 'Ч': 'Ch', 'Ш': 'Sh', 'Щ': 'Shch',
+        'Ъ': '', 'Ы': 'Y', 'Ь': '', 'Э': 'E', 'Ю': 'Yu', 'Я': 'Ya'
+    };
 
     // --- DOM Elements ---
-    const inputText = document.getElementById('inputText');
-    const outputText = document.getElementById('outputText');
-    const inputStats = document.getElementById('inputStats');
-    const inputLabel = document.getElementById('input-label');
-    const outputLabel = document.getElementById('output-label');
+    const leftBody = document.getElementById('leftBody');
+    const rightBody = document.getElementById('rightBody');
+    const leftLabel = document.getElementById('leftLabel');
+    const rightLabel = document.getElementById('rightLabel');
+    const leftDot = document.getElementById('leftDot');
+    const rightDot = document.getElementById('rightDot');
     const modeDescription = document.getElementById('mode-description');
+    const swapBtn = document.getElementById('swapBtn');
+    const clearBtn = document.getElementById('clearBtn');
     const copyBtn = document.getElementById('copyBtn');
+    const workspace = document.getElementById('workspace');
 
     // --- Core Logic ---
     function convertLayout(text) {
@@ -357,47 +372,102 @@
         return result;
     }
 
-    function convertTranslit(text) {
+    function convertTranslitL2C(text) {
         let result = '';
         let i = 0;
         while (i < text.length) {
             let matchFound = false;
-            for (let mapping of translitMap) {
-                const len = mapping.l.length;
-                if (text.substr(i, len) === mapping.l) {
+            for (let mapping of translitMapL2C) {
+                if (text.substr(i, mapping.l.length) === mapping.l) {
                     result += mapping.c;
-                    i += len;
+                    i += mapping.l.length;
                     matchFound = true;
                     break;
                 }
             }
-            if (!matchFound) {
-                result += text[i];
-                i++;
-            }
+            if (!matchFound) { result += text[i]; i++; }
         }
         return result;
     }
 
+    function convertTranslitC2L(text) {
+        let result = '';
+        for (let char of text) {
+            result += translitMapC2L[char] !== undefined ? translitMapC2L[char] : char;
+        }
+        return result;
+    }
+
+    // --- Rendering & State ---
+    
+    // Перерисовывает панели в зависимости от режима и направления
+    function renderPanels() {
+        // Сбрасываем содержимое
+        leftBody.innerHTML = '';
+        rightBody.innerHTML = '';
+        
+        // Определяем, где ввод, а где вывод
+        let isInputLeft = true;
+        if (currentMode === 'translit' && translitDirection === 'cyrillic-to-latin') {
+            isInputLeft = false;
+        }
+
+        // Настраиваем панели
+        if (isInputLeft) {
+            // Ввод слева
+            leftBody.innerHTML = `<textarea id="inputText" class="fixer-textarea" placeholder="Введите текст здесь..." spellcheck="false"></textarea><div class="char-count" id="inputStats">0 симв.</div>`;
+            rightBody.innerHTML = `<div id="outputText" class="fixer-output"><span style="color: var(--text-dim); font-style: italic;">Результат появится здесь...</span></div>`;
+            
+            leftDot.className = 'dot blue';
+            rightDot.className = 'dot green';
+            leftLabel.textContent = currentMode === 'layout' ? 'Ввод (Неправильная раскладка)' : (translitDirection === 'latin-to-cyrillic' ? 'Ввод (Латиница)' : 'Ввод (Кириллица)');
+            rightLabel.textContent = currentMode === 'layout' ? 'Результат (Русский)' : (translitDirection === 'latin-to-cyrillic' ? 'Результат (Кириллица)' : 'Результат (Латиница)');
+        } else {
+            // Ввод справа
+            rightBody.innerHTML = `<textarea id="inputText" class="fixer-textarea" placeholder="Введите текст здесь..." spellcheck="false"></textarea><div class="char-count" id="inputStats">0 симв.</div>`;
+            leftBody.innerHTML = `<div id="outputText" class="fixer-output"><span style="color: var(--text-dim); font-style: italic;">Результат появится здесь...</span></div>`;
+            
+            rightDot.className = 'dot blue';
+            leftDot.className = 'dot green';
+            rightLabel.textContent = 'Ввод (Кириллица)';
+            leftLabel.textContent = 'Результат (Латиница)';
+        }
+
+        // Привязываем события к новому textarea
+        const inputField = document.getElementById('inputText');
+        inputField.addEventListener('input', updateOutput);
+        
+        // Восстанавливаем фокус, если он был
+        inputField.focus();
+    }
+
     function updateOutput() {
-        const text = inputText.value;
-        inputStats.textContent = `${text.length} симв.`;
+        const inputField = document.getElementById('inputText');
+        const outputField = document.getElementById('outputText');
+        const statsField = document.getElementById('inputStats');
+        if (!inputField || !outputField) return;
+
+        const text = inputField.value;
+        if (statsField) statsField.textContent = `${text.length} симв.`;
         
         if (text.length === 0) {
-            outputText.innerHTML = '<span style="color: var(--text-dim); font-style: italic;">Результат появится здесь...</span>';
+            outputField.innerHTML = '<span style="color: var(--text-dim); font-style: italic;">Результат появится здесь...</span>';
             return;
         }
 
-        let converted;
+        let converted = '';
         if (currentMode === 'layout') {
             converted = convertLayout(text);
         } else {
-            converted = convertTranslit(text);
+            if (translitDirection === 'latin-to-cyrillic') {
+                converted = convertTranslitL2C(text);
+            } else {
+                converted = convertTranslitC2L(text);
+            }
         }
-        outputText.textContent = converted;
+        outputField.textContent = converted;
     }
 
-    // --- Mode Switching ---
     function setMode(mode) {
         currentMode = mode;
         
@@ -405,55 +475,68 @@
         document.getElementById('btn-translit').classList.toggle('active', mode === 'translit');
         
         if (mode === 'layout') {
-            inputLabel.textContent = 'Ввод (Неправильная раскладка)';
-            outputLabel.textContent = 'Результат (Русский)';
+            swapBtn.style.display = 'none';
             modeDescription.textContent = 'Исправляет текст, набранный в неправильной раскладке клавиатуры (например, "Ghbdtn" → "Привет")';
-            inputText.placeholder = 'Ghbdtn...';
+            translitDirection = 'latin-to-cyrillic'; // сброс
+            renderPanels();
         } else {
-            inputLabel.textContent = 'Ввод (Транслит)';
-            outputLabel.textContent = 'Результат (Русский)';
-            modeDescription.textContent = 'Преобразует латинские буквы в кириллицу (например, "Privet" → "Привет")';
-            inputText.placeholder = 'Privet...';
+            swapBtn.style.display = 'flex';
+            updateSwapUI();
+            modeDescription.textContent = 'Преобразует латинские буквы в кириллицу и наоборот';
+            renderPanels();
         }
-        
-        updateOutput();
     }
 
-    // --- Helper Functions ---
+    function toggleDirection() {
+        translitDirection = translitDirection === 'latin-to-cyrillic' ? 'cyrillic-to-latin' : 'latin-to-cyrillic';
+        updateSwapUI();
+        renderPanels();
+    }
+
+    function updateSwapUI() {
+        const workspace = document.getElementById('workspace');
+        if (translitDirection === 'latin-to-cyrillic') {
+            document.getElementById('swapText').textContent = 'Лат → Кир';
+            workspace.classList.remove('reversed');
+        } else {
+            document.getElementById('swapText').textContent = 'Кир → Лат';
+            workspace.classList.add('reversed');
+        }
+    }
+
     function clearText() {
-        inputText.value = '';
-        updateOutput();
-        inputText.focus();
+        const inputField = document.getElementById('inputText');
+        if (inputField) {
+            inputField.value = '';
+            updateOutput();
+            inputField.focus();
+        }
     }
 
     function setExample() {
         let example;
         if (currentMode === 'layout') {
-            const examples = [
-                "Ghbdtn, rfr ltkf?",
-                "Dctv ckj;ys rjulf 'nj njhhtyn?",
-                "Vbh crfxfnm ,eleotuj rjycnhernjh?",
-                "Rfr ltkf? Dctv xnj 'nj yjdjq nt,rt?",
-                "Jlyfrj c ghjtrnfvb ,elen dbltnm d j,]trn!"
-            ];
+            const examples = ["Ghbdtn, rfr ltkf?", "Dctv ckj;ys rjulf 'nj njhhtyn?", "Vbh crfxfnm ,eleotuj rjycnhernjh?"];
             example = examples[Math.floor(Math.random() * examples.length)];
         } else {
-            const examples = [
-                "Privet, kak dela?",
-                "Ya lyublyu programmirovanie.",
-                "Shto eto znachit?",
-                "Dobro pozhalovat' v nash servis!",
-                "Moskva - stolitsa Rossii."
-            ];
-            example = examples[Math.floor(Math.random() * examples.length)];
+            if (translitDirection === 'latin-to-cyrillic') {
+                const examples = ["Privet, kak dela?", "Ya lyublyu programmirovanie.", "Shto eto znachit?"];
+                example = examples[Math.floor(Math.random() * examples.length)];
+            } else {
+                const examples = ["Привет, как дела?", "Я люблю программирование.", "Что это значит?"];
+                example = examples[Math.floor(Math.random() * examples.length)];
+            }
         }
         
-        inputText.value = '';
+        const inputField = document.getElementById('inputText');
+        if (!inputField) return;
+        
+        inputField.value = '';
         let i = 0;
-        inputText.focus();
+        inputField.focus();
         
         const typeInterval = setInterval(() => {
-            inputText.value += example.charAt(i);
+            inputField.value += example.charAt(i);
             updateOutput();
             i++;
             if (i >= example.length) clearInterval(typeInterval);
@@ -461,12 +544,13 @@
     }
 
     async function copyResult() {
-        const text = outputText.textContent;
+        const outputField = document.getElementById('outputText');
+        if (!outputField) return;
+        const text = outputField.textContent;
         if (!text || text.includes('Результат появится')) return;
 
         try {
             await navigator.clipboard.writeText(text);
-            
             const originalHTML = copyBtn.innerHTML;
             copyBtn.innerHTML = `
                 <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
@@ -474,23 +558,13 @@
                 </svg>
                 Скопировано!
             `;
-            copyBtn.classList.add('text-green-400'); // Just in case
-            
-            setTimeout(() => {
-                copyBtn.innerHTML = originalHTML;
-                copyBtn.classList.remove('text-green-400');
-            }, 2000);
-        } catch (err) {
-            console.error('Failed to copy:', err);
-        }
+            setTimeout(() => { copyBtn.innerHTML = originalHTML; }, 2000);
+        } catch (err) { console.error('Failed to copy:', err); }
     }
 
-    // --- Event Listeners ---
-    inputText.addEventListener('input', updateOutput);
+    // --- Initialization ---
     document.getElementById('exampleBtn').addEventListener('click', setExample);
-
-    // Initialize
-    updateOutput();
+    setMode('layout');
 </script>
 </body>
 </html>
