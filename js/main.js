@@ -1,13 +1,17 @@
 (function () {
-  // Устанавливаем текущий год в подвале сайта
-  const yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  'use strict';
 
   const grid = document.getElementById('toolsGrid');
+  const toast = document.getElementById('toast');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
 
-  // Функция для безопасного вывода текста (защита от HTML-инъекций)
-  function escapeHtml(s) {
-    return String(s)
+  if (!grid) return;
+
+  const tools = Array.isArray(window.TOOLS) ? window.TOOLS : [];
+
+  // ---------- Утилиты ----------
+  function escapeHtml(str) {
+    return String(str)
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;')
@@ -15,40 +19,79 @@
       .replaceAll("'", '&#039;');
   }
 
-  // Отрисовка карточек инструментов
-  function renderTools() {
-    if (!grid) return;
-    
-    grid.innerHTML = window.TOOLS.map(tool => {
-      
-      // Проверяем, является ли инструмент скачиваемым файлом
-      const isDownload = tool.action === 'download';
-      
-      // Если да, ссылка ведет прямо на файл. Если нет — на страницу инструмента.
-      const linkUrl = isDownload ? tool.file : `tool.html?tool=${encodeURIComponent(tool.id)}`;
-      
-      // Меняем текст кнопки
-      const btnText = isDownload ? 'Скачать файл ⬇️' : 'Открыть инструмент →';
-
-      // ВАЖНО: Если это скачивание, добавляем атрибут download,
-      // который заставляет браузер сохранить файл на компьютер.
-      const downloadAttr = isDownload ? 'download' : '';
-
-      return `
-        <article class="tool-card">
-          <div class="tool-icon">${tool.icon || '🧩'}</div>
-          <h3>${escapeHtml(tool.title)}</h3>
-          <p>${escapeHtml(tool.subtitle)}</p>
-          <div class="tags">${(tool.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
-          
-          <a class="btn primary" href="${linkUrl}" ${downloadAttr} target="_blank" rel="noopener">
-            ${btnText}
-          </a>
-        </article>
-      `;
-    }).join('');
+  function showToast(message) {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
-  // Запускаем отрисовку
-  renderTools();
+  // ---------- Рендер карточки ----------
+  function cardHTML(tool, index) {
+    // Задержка «дыхания» для визуального разнообразия
+    const delay = ((index * 0.7) % 6).toFixed(2) + 's';
+    return `
+      <article class="tool-card"
+               data-id="${escapeHtml(tool.id)}"
+               style="--float-delay:${delay}"
+               role="link"
+               tabindex="0"
+               aria-label="${escapeHtml(tool.title)}">
+        <div class="tool-icon" aria-hidden="true">${escapeHtml(tool.icon || '🔧')}</div>
+        <h3>${escapeHtml(tool.title)}</h3>
+        <p>${escapeHtml(tool.description)}</p>
+        <span class="tool-arrow" aria-hidden="true">→</span>
+      </article>
+    `;
+  }
+
+  function render(list) {
+    grid.innerHTML = list.map(cardHTML).join('');
+  }
+
+  // ---------- Навигация по карточке ----------
+  function openTool(card) {
+    const id = card.dataset.id;
+    const tool = tools.find(t => t.id === id);
+    if (!tool || !tool.url) {
+      showToast('Инструмент недоступен');
+      return;
+    }
+    window.location.href = tool.url;
+  }
+
+  grid.addEventListener('click', (e) => {
+    const card = e.target.closest('.tool-card');
+    if (card) openTool(card);
+  });
+
+  grid.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.tool-card');
+    if (card) {
+      e.preventDefault();
+      openTool(card);
+    }
+  });
+
+  // ---------- Показ ещё (демо) ----------
+  let expanded = false;
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      showToast(expanded
+        ? 'Скоро здесь появятся новые инструменты'
+        : 'Показаны все доступные инструменты');
+    });
+  }
+
+  // ---------- Инициализация ----------
+  render(tools);
+
+  // Приветственный тост (один раз за сессию)
+  if (!sessionStorage.getItem('toolbox_hello')) {
+    sessionStorage.setItem('toolbox_hello', '1');
+    setTimeout(() => showToast('Добро пожаловать в Toolbox'), 600);
+  }
 })();
