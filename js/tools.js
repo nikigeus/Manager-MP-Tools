@@ -10,28 +10,28 @@ window.TOOLS = [
   {
     id: 'methodology',
     title: 'Методичка по карточке товара',
-    description: 'Пошаговое руководство: от сбора фактов до метрик после публикации.',
+    description: 'Пошаговое руководство по созданию карточки товара и не только.',
     image: 'img/metodika.jpg',
     url: 'tools/methodology.html'
   },
   {
     id: 'html-live-editor',
     title: 'Редактор HTML тегов',
-    description: 'Живой редактор HTML с двусторонней синхронизацией кода и превью.',
+    description: 'Редактор HTML тегов с двусторонней синхронизацией и превью.',
     image: 'img/code.jpg',
     url: 'tools/html-live-editor.html'
   },
   {
     id: 'promptforge',
     title: 'Генератор промптов для ИИ',
-    description: 'Конструктор промптов: заголовки, описания, SEO и A/B-варианты.',
+    description: 'Конструктор промптов для решения любой задачи при работе с карточкой товара.',
     image: 'img/prompt.jpg',
     url: 'tools/promptforge.html'
   },
   {
     id: 'text-fixer',
     title: 'Исправление раскладки клавиатуры и транслитерации',
-    description: 'Мгновенная конвертация текста между раскладками и алфавитами.',
+    description: 'Мгновенная конвертация текста написанного не на той расскладке или транслитом.',
     image: 'img/text.jpg',
     url: 'tools/text-fixer.html'
   },
