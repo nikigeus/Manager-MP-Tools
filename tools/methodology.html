@@ -85,11 +85,6 @@
             border-radius: 4px;
         }
 
-        .download-box .btn {
-            width: 100%;
-            margin-bottom: 8px;
-        }
-
         /* ===== Контентная часть (текст прямо на фоне) ===== */
         .doc-content {
             max-width: 900px;
@@ -238,19 +233,28 @@
 </head>
 <body>
 
-<main class="container">
-    
-    <!-- Верхняя навигация -->
-    <div class="row between mb-4" style="margin-top: var(--sp-3);">
-        <a href="../index.html" class="btn small ghost">← В Toolbox</a>
-    </div>
+<!-- Шапка -->
+<header class="site-header">
+    <a href="../index.html" class="logo" title="На главную">
+        <img src="../img/EO'26-1.png" alt="Логотип" onerror="this.style.display='none'">
+    </a>
+    <nav class="site-nav">
+        <a href="photo-preview.html">Фото</a>
+        <a href="promptforge.html">Промпты</a>
+        <a href="methodology.html" style="color: var(--text); background: rgba(255,255,255,0.1);">Методичка</a>
+        <a href="html-live-editor.html">HTML</a>
+        <a href="text-fixer.html">Текст</a>
+        <a href="unit-converter.html">Конвертер</a>
+    </nav>
+</header>
 
+<main class="container">
     <!-- Шапка с заголовком и QR-кодом -->
     <div class="methodology-header">
         
         <!-- Левая часть: заголовок -->
         <div class="hero-text">
-            <h1>Как создать качественную карточку товара</h1>
+            <h1 class="page-header" style="text-align: left; padding: 0; margin: 0 0 var(--sp-3) 0; font-size: 2.2rem;">Методическое пособие по карточке товара</h1>
             <p>От исследования товара до публикации, оптимизации и работы с возвратами.</p>
             <div class="concept-row">
                 <span>Товар → Смысл</span>
@@ -264,20 +268,12 @@
             <h3>Скачать файл</h3>
             <p>Наведите камеру телефона на QR-код, чтобы сохранить PDF-пособие.</p>
             
-            <!-- QR-код, ведущий напрямую на файл в GitHub -->
+            <!-- QR-код -->
             <div class="qr-wrapper">
                 <img 
                     src="https://quickchart.io/qr?text=https%3A%2F%2Fraw.githubusercontent.com%2Fnikigeus%2FManager-MP-Tools%2Fmain%2Ffiles%2Fmethodology_guide.pdf&size=200&margin=1&ecLevel=H&dark=00364A" 
                     alt="QR-код для скачивания PDF">
             </div>
-
-            <!-- Прямая кнопка скачивания -->
-            <a href="https://raw.githubusercontent.com/nikigeus/Manager-MP-Tools/main/files/methodology_guide.pdf" 
-               target="_blank" 
-               rel="noopener" 
-               class="btn primary small">
-               Скачать файл ↓
-            </a>
         </div>
     </div>
 
