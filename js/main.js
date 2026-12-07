@@ -3,13 +3,11 @@
 
   const grid = document.getElementById('toolsGrid');
   const toast = document.getElementById('toast');
-  const loadMoreBtn = document.getElementById('loadMoreBtn');
 
   if (!grid) return;
 
   const tools = Array.isArray(window.TOOLS) ? window.TOOLS : [];
 
-  // ---------- Утилиты ----------
   function escapeHtml(str) {
     return String(str)
       .replaceAll('&', '&amp;')
@@ -27,45 +25,57 @@
     showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
-  // ---------- Рендер карточки ----------
   function cardHTML(tool, index) {
-    // Задержка «дыхания» для визуального разнообразия
     const delay = ((index * 0.7) % 6).toFixed(2) + 's';
-    return `
-      <article class="tool-card"
-               data-id="${escapeHtml(tool.id)}"
-               style="--float-delay:${delay}"
-               role="link"
-               tabindex="0"
-               aria-label="${escapeHtml(tool.title)}">
-        <div class="tool-icon" aria-hidden="true">${escapeHtml(tool.icon || '🔧')}</div>
-        <h3>${escapeHtml(tool.title)}</h3>
-        <p>${escapeHtml(tool.description)}</p>
-        <span class="tool-arrow" aria-hidden="true">→</span>
-      </article>
-    `;
+    
+    // Формируем стиль фона
+    let bgStyle = '';
+    if (tool.image) {
+      bgStyle = `background-image: url('${escapeHtml(tool.image)}');`;
+    } else {
+      bgStyle = `background: linear-gradient(135deg, var(--c-mid), var(--c-deep));`;
+    }
+
+    // Собираем HTML по кусочкам, чтобы избежать проблем с переносами
+    return '<article class="tool-card" ' +
+      `data-id="${escapeHtml(tool.id)}" ` +
+      `style="${bgStyle} --float-delay:${delay}" ` +
+      'role="link" tabindex="0" ' +
+      `aria-label="${escapeHtml(tool.title)}">` +
+      
+      '<div class="tool-content">' +
+        `<h3>${escapeHtml(tool.title)}</h3>` +
+        `<p>${escapeHtml(tool.description)}</p>` +
+        '<span class="tool-arrow" aria-hidden="true">→</span>' +
+      '</div>' +
+    '</article>';
   }
 
   function render(list) {
     grid.innerHTML = list.map(cardHTML).join('');
   }
 
-  // ---------- Навигация по карточке ----------
   function openTool(card) {
     const id = card.dataset.id;
     const tool = tools.find(t => t.id === id);
+    
     if (!tool || !tool.url) {
-      showToast('Инструмент недоступен');
+      showToast('Инструмент в разработке');
       return;
     }
+    
     window.location.href = tool.url;
   }
 
+  // Обработка кликов
   grid.addEventListener('click', (e) => {
     const card = e.target.closest('.tool-card');
-    if (card) openTool(card);
+    if (card) {
+      openTool(card);
+    }
   });
 
+  // Обработка клавиатуры (Enter и Space)
   grid.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const card = e.target.closest('.tool-card');
@@ -75,21 +85,10 @@
     }
   });
 
-  // ---------- Показ ещё (демо) ----------
-  let expanded = false;
-  if (loadMoreBtn) {
-    loadMoreBtn.addEventListener('click', () => {
-      expanded = !expanded;
-      showToast(expanded
-        ? 'Скоро здесь появятся новые инструменты'
-        : 'Показаны все доступные инструменты');
-    });
-  }
-
-  // ---------- Инициализация ----------
+  // Запуск
   render(tools);
 
-  // Приветственный тост (один раз за сессию)
+  // Приветствие
   if (!sessionStorage.getItem('toolbox_hello')) {
     sessionStorage.setItem('toolbox_hello', '1');
     setTimeout(() => showToast('Добро пожаловать в Toolbox'), 600);
