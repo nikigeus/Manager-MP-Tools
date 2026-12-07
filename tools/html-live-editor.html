@@ -3,219 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HTML Live Editor — Toolbox</title>
+<title>Редактор HTML тегов — Toolbox</title>
 <link rel="stylesheet" href="../css/style.css">
 <style>
-  /* ===== Специфика страницы: две панели на весь экран ===== */
-  html, body { height: 100%; }
-
-  .editor-page {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    padding: 0;
-  }
-
-  /* Шапка инструмента */
-  .editor-topbar {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px 24px;
-    background: rgba(0, 54, 74, .55);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border-bottom: 1px solid var(--glass-border);
-    position: relative;
-    z-index: 2;
-  }
-  .editor-topbar::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    height: 1px;
-    background: linear-gradient(90deg,
-      transparent,
-      rgba(70, 139, 157, .55),
-      transparent);
-  }
-
-  .topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-  }
-
-  .topbar-logo {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--r-md);
-    display: grid;
-    place-items: center;
-    font-size: 20px;
-    background: linear-gradient(135deg, var(--c-mid), var(--c-soft));
-    box-shadow: 0 6px 18px rgba(8, 127, 154, .35);
-    flex-shrink: 0;
-  }
-
-  .topbar-title h1 {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.2;
-    margin: 0;
-  }
-  .topbar-title span {
-    display: block;
-    font-size: 12px;
-    color: var(--text-dim);
-    letter-spacing: .03em;
-  }
-
-  .topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-  }
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-soft);
-    padding: 8px 14px;
-    border-radius: var(--r-pill);
-    border: 1px solid var(--glass-border);
-    transition: color var(--dur) var(--ease),
-                border-color var(--dur) var(--ease),
-                background var(--dur) var(--ease);
-  }
-  .back-link:hover {
-    color: var(--text);
-    border-color: rgba(70, 139, 157, .7);
-    background: rgba(255, 255, 255, .06);
-  }
-
-  .live-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--c-soft);
-    padding: 7px 14px;
-    border-radius: var(--r-pill);
-    background: rgba(8, 127, 154, .18);
-    border: 1px solid rgba(70, 139, 157, .35);
-  }
-  .live-badge::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #2ee6a8;
-    box-shadow: 0 0 8px rgba(46, 230, 168, .8);
-    animation: pulseDot 2s infinite;
-  }
-  @keyframes pulseDot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: .4; }
-  }
-
-  /* Рабочая область */
+  /* ===== Специфика страницы: редактор ===== */
+  
   .editor-workspace {
-    flex: 1 1 auto;
-    display: flex;
-    gap: 18px;
-    padding: 18px 24px;
-    min-height: 0;
-    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+    margin-top: var(--sp-4);
   }
 
   .editor-panel {
-    flex: 1 1 0;
-    min-width: 0;
     display: flex;
     flex-direction: column;
-    border-radius: var(--r-lg);
-    overflow: hidden;
     background: var(--glass-bg);
-    backdrop-filter: blur(16px) saturate(150%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
     border: 1px solid var(--glass-border);
+    border-radius: var(--r-lg);
     box-shadow: var(--glass-shadow);
-    transition: transform var(--dur) var(--ease),
-                border-color var(--dur) var(--ease),
-                box-shadow var(--dur) var(--ease);
+    overflow: hidden;
+    transition: border-color var(--dur) var(--ease);
   }
   .editor-panel:hover {
-    transform: translateY(-2px);
-    border-color: rgba(70, 139, 157, .55);
-    box-shadow: 0 16px 40px rgba(0, 20, 30, .45),
-                0 0 32px rgba(8, 127, 154, .15);
+    border-color: rgba(70, 139, 157, 0.4);
   }
 
   .panel-head {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    padding: 12px 18px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--text);
-    background: linear-gradient(90deg,
-      rgba(8, 127, 154, .22) 0%,
-      rgba(70, 139, 157, .08) 100%);
+    padding: 12px 20px;
+    background: rgba(0, 20, 30, 0.3);
     border-bottom: 1px solid var(--glass-border);
-    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
   }
-  .panel-head::before {
-    content: '';
-    width: 9px;
-    height: 9px;
+  
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #2ee6a8, #16a34a);
-    box-shadow: 0 0 8px rgba(46, 230, 168, .55);
-    flex-shrink: 0;
   }
-  .panel-head.output::before {
-    background: linear-gradient(135deg, var(--c-soft), var(--c-mid));
-    box-shadow: 0 0 8px rgba(70, 139, 157, .6);
-  }
+  .dot.green { background: #2ee6a8; box-shadow: 0 0 8px #2ee6a8; }
+  .dot.blue { background: var(--c-soft); box-shadow: 0 0 8px var(--c-soft); }
 
   /* Редактор кода */
   .code-area {
-    flex: 1 1 auto;
     width: 100%;
+    min-height: 350px; /* Такая же высота, как у окон в TextFixer */
+    padding: 20px;
+    background: rgba(0, 20, 30, 0.45);
     border: none;
     outline: none;
     resize: none;
-    padding: 18px 20px;
     font-family: 'JetBrains Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
     font-size: 14px;
     line-height: 1.7;
-    background: rgba(0, 20, 30, .45);
     color: #d7e6ec;
     tab-size: 2;
   }
-  .code-area::selection { background: rgba(8, 127, 154, .45); }
+  .code-area::selection { background: rgba(8, 127, 154, 0.45); }
 
   /* Превью */
   .preview-area {
-    flex: 1 1 auto;
+    width: 100%;
+    min-height: 350px; /* Такая же высота, как у окон в TextFixer */
     padding: 20px;
     background: #fbfcfd;
     color: #172033;
-    overflow: auto;
+    overflow-y: auto;
     outline: none;
     font-family: var(--font);
     line-height: 1.6;
@@ -228,59 +94,23 @@
 
   /* Скроллбары */
   .code-area::-webkit-scrollbar,
-  .preview-area::-webkit-scrollbar { width: 10px; }
+  .preview-area::-webkit-scrollbar { width: 8px; }
   .code-area::-webkit-scrollbar-track,
   .preview-area::-webkit-scrollbar-track { background: transparent; }
   .code-area::-webkit-scrollbar-thumb {
-    background: rgba(70, 139, 157, .5);
-    border-radius: 6px;
+    background: rgba(70, 139, 157, 0.4);
+    border-radius: 4px;
   }
   .preview-area::-webkit-scrollbar-thumb {
-    background: rgba(0, 54, 74, .25);
-    border-radius: 6px;
+    background: rgba(0, 54, 74, 0.25);
+    border-radius: 4px;
   }
-
-  /* Нижняя панель инструмента */
-  .editor-bottombar {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 24px;
-    background: rgba(0, 54, 74, .55);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border-top: 1px solid var(--glass-border);
-    font-size: 13px;
-    color: var(--text-soft);
-  }
-  .bottombar-avatar {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: #fff;
-    background: linear-gradient(135deg, var(--c-mid), var(--c-soft));
-    box-shadow: 0 4px 12px rgba(8, 127, 154, .4);
-    flex-shrink: 0;
-  }
-  .bottombar-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-  .bottombar-left strong { color: var(--text); font-weight: 600; }
 
   /* Индикатор синхронизации */
   .sync-indicator {
     position: fixed;
     right: 24px;
-    bottom: 84px;
+    bottom: 24px;
     z-index: 50;
     display: inline-flex;
     align-items: center;
@@ -312,48 +142,51 @@
     box-shadow: 0 0 8px rgba(46, 230, 168, .8);
     animation: pulseDot 1.5s infinite;
   }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
 
-  /* Адаптив */
-  @media (max-width: 820px) {
-    .editor-topbar { padding: 12px 16px; }
-    .topbar-title span { display: none; }
-    .live-badge { display: none; }
-    .editor-workspace {
-      flex-direction: column;
-      padding: 12px 16px;
-      gap: 12px;
-    }
-    .editor-bottombar {
-      padding: 10px 16px;
-      flex-wrap: wrap;
-    }
-    .sync-indicator { right: 16px; bottom: 72px; }
+  @media (max-width: 900px) {
+    .editor-workspace { grid-template-columns: 1fr; }
+    .code-area, .preview-area { min-height: 250px; }
   }
 </style>
 </head>
 <body>
 
-<div class="editor-page">
+<!-- Шапка -->
+<header class="site-header">
+  <a href="../index.html" class="logo" title="На главную">
+    <img src="../img/EO'26-1.png" alt="Логотип" onerror="this.style.display='none'">
+  </a>
+  <nav class="site-nav">
+    <a href="photo-preview.html">Фото</a>
+    <a href="promptforge.html">Промпты</a>
+    <a href="methodology.html">Методичка</a>
+    <a href="html-live-editor.html" style="color: var(--text); background: rgba(255,255,255,0.1);">HTML</a>
+    <a href="text-fixer.html">Текст</a>
+    <a href="unit-converter.html">Конвертер</a>
+  </nav>
+</header>
 
-  <!-- Шапка инструмента -->
-  <header class="editor-topbar">
-    <div class="topbar-left">
-      <div class="topbar-logo" aria-hidden="true">⚡</div>
-      <div class="topbar-title">
-        <h1>HTML Live Editor</h1>
-        <span>Двусторонняя синхронизация в реальном времени</span>
-      </div>
-    </div>
-    <div class="topbar-actions">
-      <span class="live-badge">Live Preview</span>
-      <a href="../index.html" class="back-link" title="На главную">← В Toolbox</a>
-    </div>
-  </header>
+<main class="container">
+  <!-- Заголовок -->
+  <div class="page-header" style="padding-top: var(--sp-4); padding-bottom: var(--sp-3);">
+    <h1>Редактор HTML тегов</h1>
+    <p>Профессиональная среда для быстрого прототипирования и проверки кода с мгновенным визуальным результатом.</p>
+  </div>
 
   <!-- Рабочая область -->
   <div class="editor-workspace">
-    <section class="editor-panel" aria-label="Редактор HTML">
-      <div class="panel-head">HTML Code</div>
+    <!-- Панель кода -->
+    <div class="editor-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="dot green"></span>
+          HTML Code
+        </div>
+      </div>
       <textarea id="htmlInput" class="code-area" placeholder="Введите HTML-код здесь..." spellcheck="false"><h1>Привет, мир!</h1>
 <p>Это <strong>живой</strong> редактор с двусторонней связью.</p>
 <p>Можно редактировать и здесь, и справа!</p>
@@ -361,24 +194,20 @@
     <li>Пункт 1</li>
     <li>Пункт 2</li>
 </ul></textarea>
-    </section>
-
-    <section class="editor-panel" aria-label="Визуальное превью">
-      <div class="panel-head output">Visual Editor</div>
-      <div id="preview" class="preview-area" contenteditable="true" spellcheck="false"></div>
-    </section>
-  </div>
-
-  <!-- Нижняя панель -->
-  <footer class="editor-bottombar">
-    <div class="bottombar-left">
-      <div class="bottombar-avatar">NK</div>
-      <span>By <strong>Nikita Kornilov</strong></span>
     </div>
-    <a href="../index.html" class="btn small ghost">← Все инструменты</a>
-  </footer>
 
-</div>
+    <!-- Панель превью -->
+    <div class="editor-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="dot blue"></span>
+          Visual Editor
+        </div>
+      </div>
+      <div id="preview" class="preview-area" contenteditable="true" spellcheck="false"></div>
+    </div>
+  </div>
+</main>
 
 <div class="sync-indicator" id="syncIndicator">⟷ Синхронизация…</div>
 
