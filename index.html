@@ -1,86 +1,33 @@
-(function () {
-  'use strict';
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Инструменты менеджеров маркетплейсов</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-home">
 
-  const grid = document.getElementById('toolsGrid');
-  const toast = document.getElementById('toast');
+  <header class="site-header">
+    <a href="index.html" class="logo" title="На главную">
+      <img src="img/EO'26-2.png" alt="Логотип" onerror="this.style.display='none'">
+      <span>Toolbox</span>
+    </a>
+  </header>
 
-  if (!grid) return;
+  <main class="container">
+    <div class="page-header">
+      <h1>Инструменты менеджеров маркетплейсов</h1>
+      <p>Профессиональные решения для управления карточками товаров.</p>
+    </div>
 
-  const tools = Array.isArray(window.TOOLS) ? window.TOOLS : [];
+    <section id="toolsGrid" class="tools-grid" aria-live="polite"></section>
+  </main>
 
-  function escapeHtml(str) {
-    return String(str)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
-  }
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  function showToast(message) {
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
-  }
-
-  function cardHTML(tool, index) {
-    const delay = ((index * 0.7) % 6).toFixed(2) + 's';
-    // Если картинки нет — используем заливку
-    const bgStyle = tool.image
-      ? `background-image: url('${escapeHtml(tool.image)}');`
-      : `background: linear-gradient(135deg, var(--c-mid), var(--c-deep));`;
-
-    return `
-      <article class="tool-card"
-               data-id="${escapeHtml(tool.id)}"
-               style="${bgStyle} --float-delay:${delay}"
-               role="link"
-               tabindex="0"
-               aria-label="${escapeHtml(tool.title)}">
-        <div class="tool-content">
-          <h3>${escapeHtml(tool.title)}</h3>
-          <p>${escapeHtml(tool.description)}</p>
-          <span class="tool-arrow" aria-hidden="true">→</span>
-        </div>
-      </article>
-    `;
-  }
-
-  function render(list) {
-    grid.innerHTML = list.map(cardHTML).join('');
-  }
-
-  function openTool(card) {
-    const id = card.dataset.id;
-    const tool = tools.find(t => t.id === id);
-    if (!tool || !tool.url) {
-      showToast('Инструмент в разработке');
-      return;
-    }
-    // Проверяем, существует ли страница (для новых инструментов)
-    window.location.href = tool.url;
-  }
-
-  grid.addEventListener('click', (e) => {
-    const card = e.target.closest('.tool-card');
-    if (card) openTool(card);
-  });
-
-  grid.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const card = e.target.closest('.tool-card');
-    if (card) {
-      e.preventDefault();
-      openTool(card);
-    }
-  });
-
-  render(tools);
-
-  if (!sessionStorage.getItem('toolbox_hello')) {
-    sessionStorage.setItem('toolbox_hello', '1');
-    setTimeout(() => showToast('Добро пожаловать в Toolbox'), 600);
-  }
-})();
+  <!-- Подключение скриптов -->
+  <script src="js/tools.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
