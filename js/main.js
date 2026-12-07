@@ -36,7 +36,7 @@
       bgStyle = `background: linear-gradient(135deg, var(--c-mid), var(--c-deep));`;
     }
 
-    // Собираем HTML по кусочкам, чтобы избежать проблем с переносами
+    // Собираем HTML карточки (стрелка убрана)
     return '<article class="tool-card" ' +
       `data-id="${escapeHtml(tool.id)}" ` +
       `style="${bgStyle} --float-delay:${delay}" ` +
@@ -46,7 +46,6 @@
       '<div class="tool-content">' +
         `<h3>${escapeHtml(tool.title)}</h3>` +
         `<p>${escapeHtml(tool.description)}</p>` +
-        '<span class="tool-arrow" aria-hidden="true">→</span>' +
       '</div>' +
     '</article>';
   }
@@ -75,7 +74,7 @@
     }
   });
 
-  // Обработка клавиатуры (Enter и Space)
+  // Обработка клавиатуры
   grid.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const card = e.target.closest('.tool-card');
