@@ -505,11 +505,26 @@
 </head>
 <body>
 
+<!-- Шапка -->
+<header class="site-header">
+  <a href="../index.html" class="logo" title="На главную">
+    <img src="../img/EO'26-1.png" alt="Логотип" onerror="this.style.display='none'">
+  </a>
+  <nav class="site-nav">
+    <a href="photo-preview.html" style="color: var(--text); background: rgba(255,255,255,0.1);">Фото</a>
+    <a href="promptforge.html">Промпты</a>
+    <a href="methodology.html">Методичка</a>
+    <a href="html-live-editor.html">HTML</a>
+    <a href="text-fixer.html">Текст</a>
+    <a href="unit-converter.html">Конвертер</a>
+  </nav>
+</header>
+
 <main class="container">
-  <header class="page-header">
+  <div class="page-header" style="padding-top: var(--sp-4);">
     <h1>Предпросмотр фото</h1>
     <p class="lead">Загрузите фото товара и проверьте его отображение в карточке на разных устройствах.</p>
-  </header>
+  </div>
 
   <div class="controls-panel">
     <label class="upload-btn" for="fileInput">
@@ -559,8 +574,8 @@ const data=[
   ['laptop','Ноутбук','1440 × 900'],
   ['tablet','Планшет','768 × 1024'],
   ['fold','Складной телефон','1812 × 996'],
-  ['bigphone','Большой телефон','430 × 932'], // Переименовано
-  ['smallphone','Маленький телефон','375 × 812'] // Переименовано
+  ['bigphone','Большой телефон','430 × 932'],
+  ['smallphone','Маленький телефон','375 × 812']
 ];
 
 const marketNames={
