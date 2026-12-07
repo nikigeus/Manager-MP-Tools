@@ -73,7 +73,7 @@
     border-color: rgba(70, 139, 157, 0.5);
   }
   .continent-folder.selected {
-    grid-column: 1 / -1; /* Раскрывается на всю ширину */
+    grid-column: 1 / -1;
     min-height: 250px;
     background: rgba(70, 139, 157, 0.15);
     border-color: var(--c-soft);
@@ -96,7 +96,6 @@
     color: var(--c-soft);
   }
 
-  /* Выпадающий список маркетплейсов внутри папки */
   .folder-content {
     display: none;
     width: 100%;
@@ -133,7 +132,6 @@
   .back-folder:hover { color: var(--text); background: rgba(255,255,255,0.1); }
   .continent-folder.selected .back-folder { display: block; }
 
-  /* Плитки маркетплейсов */
   .tile {
     position: relative;
     border: 1px solid var(--glass-border);
@@ -223,6 +221,57 @@
   .custom-select-option:hover { background: rgba(8, 127, 154, 0.3); color: var(--text); }
   .custom-select-option.selected { background: rgba(70, 139, 157, 0.4); color: var(--text); font-weight: 600; }
 
+  /* Ползунок креативности */
+  .range-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: var(--r-pill);
+    outline: none;
+    margin: 12px 0;
+  }
+  .range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--c-soft);
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+  }
+  .range-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+  .range-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--c-soft);
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .range-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .range-value {
+    min-width: 40px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--c-soft);
+    background: rgba(0, 20, 30, 0.5);
+    padding: 6px 10px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--glass-border);
+  }
+
   /* Кнопки действий */
   .actions {
     display: flex; justify-content: space-between; align-items: center;
@@ -309,7 +358,6 @@
 </header>
 
 <div class="container">
-  <!-- Заголовок страницы и кнопка тестовых данных -->
   <header class="row between mb-4" style="padding-top: var(--sp-4); align-items: flex-end;">
     <div>
       <h1 class="page-header" style="text-align: left; padding: 0; margin: 0; font-size: 2.2rem;">Конструктор промптов для карточек товаров</h1>
@@ -320,43 +368,34 @@
     </div>
   </header>
 
-  <!-- Прогресс -->
   <div class="progress-bar">
     <div class="progress-seg active"></div><div class="progress-seg"></div><div class="progress-seg"></div><div class="progress-seg"></div><div class="progress-seg"></div>
   </div>
 
   <main>
-    <!-- ШАГ 1: Маркетплейс -->
+    <!-- ШАГ 1 -->
     <section class="step-card active" data-step="1">
       <h2 class="step-title">Шаг 1. Маркетплейс</h2>
       <p class="step-sub">Выберите континент, чтобы увидеть список площадок. Кликните по нужной для выбора.</p>
-      
-      <div class="continents-grid" id="continentsGrid">
-        <!-- Блоки будут вставлены через JS -->
-      </div>
-
+      <div class="continents-grid" id="continentsGrid"></div>
       <div class="actions">
         <div></div>
         <div class="actions-right"><button class="btn primary" data-next>Далее →</button></div>
       </div>
     </section>
 
-    <!-- ШАГ 2: Задача -->
+    <!-- ШАГ 2 -->
     <section class="step-card" data-step="2">
       <h2 class="step-title">Шаг 2. Тип задачи</h2>
       <p class="step-sub">Что именно нужно сделать с карточкой товара?</p>
-      
-      <div class="tasks-grid" id="taskTiles">
-        <!-- Задачи будут вставлены через JS -->
-      </div>
-
+      <div class="tasks-grid" id="taskTiles"></div>
       <div class="actions">
         <div><button class="btn ghost" data-prev>← Назад</button></div>
         <div class="actions-right"><button class="btn primary" data-next>Далее →</button></div>
       </div>
     </section>
 
-    <!-- ШАГ 3: Данные (Динамический) -->
+    <!-- ШАГ 3 -->
     <section class="step-card" data-step="3">
       <h2 class="step-title">Шаг 3. Данные о товаре</h2>
       <p class="step-sub" id="step3Sub">Заполните информацию о товаре.</p>
@@ -367,7 +406,7 @@
       </div>
     </section>
 
-    <!-- ШАГ 4: Настройки (Динамический) -->
+    <!-- ШАГ 4 -->
     <section class="step-card" data-step="4">
       <h2 class="step-title">Шаг 4. Настройки</h2>
       <p class="step-sub" id="step4Sub">Проверьте параметры.</p>
@@ -395,6 +434,14 @@
           </div>
         </div>
         <div class="field full">
+          <label>Креативность текста</label>
+          <div class="range-container">
+            <input type="range" id="creativityRange" class="range-slider" min="0" max="10" step="1" value="5">
+            <output class="range-value" id="creativityValue">5</output>
+          </div>
+          <span class="hint" style="font-size:12px;color:var(--text-dim);margin-top:4px;display:block;">0 — строго по фактам, 10 — максимум креатива и маркетинговых приемов</span>
+        </div>
+        <div class="field full">
           <div class="checkbox-row" style="display:flex;align-items:center;gap:10px;background:rgba(0,20,30,0.3);padding:12px;border-radius:var(--r-sm);border:1px solid var(--glass-border);">
             <input type="checkbox" id="useEmoji" style="width:18px;height:18px;accent-color:var(--c-soft);">
             <label for="useEmoji" style="margin:0;cursor:pointer;">Использовать эмодзи</label>
@@ -417,10 +464,10 @@
       </div>
     </section>
 
-    <!-- ШАГ 5: Результат -->
+    <!-- ШАГ 5 -->
     <section class="step-card" data-step="5">
       <h2 class="step-title">Шаг 5. Готовый промпт</h2>
-      <p class="step-sub">Скопируйте текст и вставьте в любой ИИ-ассистент (ChatGPT, Claude, DeepSeek).</p>
+      <p class="step-sub">Скопируйте текст и вставьте в любой ИИ-ассистент.</p>
       <div class="result-box"><textarea id="promptOutput" readonly spellcheck="false"></textarea></div>
       <div class="row between mb-4" style="font-size:13px;color:var(--text-dim);">
         <span id="charCount">0 символов</span>
@@ -522,7 +569,7 @@ let state = {
   marketplace: "", task: "",
   category: "", title: "", brand: "", keywords: "", features: "", audience: "", usp: "", oldText: "",
   tone: "Экспертный", style: "Продающий", useEmoji: false, forbidden: "",
-  language: "Русский"
+  language: "Русский", creativity: 5
 };
 
 /* =========================================================
@@ -536,7 +583,6 @@ function showToast(msg) {
 }
 
 function getMarket() { 
-  // Если маркетплейс не выбран, возвращаем заглушку (для первоначальной отрисовки)
   if (!state.marketplace) return { name: "Маркетплейс", titleLimit: 0, descLimit: 0, rules: "", langs: ["Русский"] };
   return MARKETPLACES[state.marketplace]; 
 }
@@ -747,15 +793,15 @@ function generatePrompt() {
   const task = getTask();
   let parts = [];
   
-  // РОЛЬ (системный промпт)
+  // РОЛЬ
   parts.push(`[СИСТЕМНАЯ РОЛЬ]\nТы — профессиональный копирайтер, редактор и SEO-специалист с 10-летним опытом работы с маркетплейсом ${market.name}. Ты умеешь писать тексты, которые одновременно нравятся алгоритмам поиска и реальным покупателям. Твой стиль — лаконичный, информативный, без воды и клише.`);
   
-  // КОНТЕКСТ (правила)
+  // КОНТЕКСТ
   let context = `[КОНТЕКСТ И ОГРАНИЧЕНИЯ]\nПлощадка: ${market.name}\nПравила площадки: ${market.rules}\nЛимит заголовка: СТРОГО до ${market.titleLimit} символов.\nЛимит описания: до ${market.descLimit} символов.\nЯзык вывода: СТРОГО ${state.language}.`;
   if (state.audience) context += `\nЦелевая аудитория: ${state.audience}`;
   parts.push(context);
   
-  // ЗАДАЧА (что именно делать)
+  // ЗАДАЧА
   parts.push(`[ЗАДАЧА]\n${task.promptInstruction}`);
   
   // ВХОДНЫЕ ДАННЫЕ
@@ -774,6 +820,7 @@ function generatePrompt() {
   if (task.needsSettings) {
     req += `\n- Стиль текста: ${state.style}`;
     req += `\n- Tone of voice: ${state.tone}`;
+    req += `\n- Креативность текста: ${state.creativity} из 10.`;
     req += `\n- Эмодзи: ${state.useEmoji ? "разрешены и уместны" : "СТРОГО запрещены"}`;
     req += `\n- Запрещено использовать: ${state.forbidden || "клише, воду, необоснованные обещания"}`;
   } else {
@@ -796,13 +843,11 @@ function generatePrompt() {
 ========================================================= */
 function fillTestData() {
   if (currentStep === 1) {
-    // Находим случайный континент и маркетплейс
     const contKeys = Object.keys(CONTINENTS);
     const randCont = contKeys[Math.floor(Math.random() * contKeys.length)];
     const mkts = CONTINENTS[randCont];
     state.marketplace = mkts[Math.floor(Math.random() * mkts.length)];
     
-    // Открываем папку и выделяем маркетплейс
     document.querySelectorAll('.continent-folder').forEach(f => f.classList.remove('selected'));
     const folder = document.querySelector(`.continent-folder[data-continent="${randCont}"]`);
     if (folder) folder.classList.add('selected');
@@ -841,6 +886,7 @@ function fillTestData() {
     state.style = STYLES[Math.floor(Math.random() * STYLES.length)];
     state.useEmoji = Math.random() > 0.5;
     state.forbidden = "лучший, №1, дешево";
+    state.creativity = Math.floor(Math.random() * 11); // 0-10
     
     $("#toneLabel").textContent = state.tone;
     $("#styleLabel").textContent = state.style;
@@ -848,6 +894,10 @@ function fillTestData() {
     $$("#styleOptions .custom-select-option").forEach(o => o.classList.toggle("selected", o.dataset.value === state.style));
     $("#useEmoji").checked = state.useEmoji;
     $("#forbidden").value = state.forbidden;
+    
+    // Устанавливаем ползунок
+    $("#creativityRange").value = state.creativity;
+    $("#creativityValue").textContent = state.creativity;
     
     updateLanguageSelect();
     showToast("Настройки заполнены");
@@ -863,7 +913,6 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-prev]")) { setStep(currentStep - 1); }
 });
 
-// Обработка континентов (раскрытие папки)
 $("#continentsGrid").addEventListener("click", e => {
   const backBtn = e.target.closest(".back-folder");
   if (backBtn) {
@@ -875,14 +924,12 @@ $("#continentsGrid").addEventListener("click", e => {
   const folder = e.target.closest(".continent-folder");
   if (!folder) return;
 
-  // Если кликнули на сам блок (не на кнопку внутри), раскрываем его
   if (!folder.classList.contains('selected')) {
     document.querySelectorAll('.continent-folder').forEach(f => f.classList.remove('selected'));
     folder.classList.add('selected');
   }
 });
 
-// Выбор маркетплейса внутри папки
 $("#continentsGrid").addEventListener("click", e => {
   const tile = e.target.closest(".tile");
   if (!tile) return;
@@ -898,6 +945,12 @@ $("#taskTiles").addEventListener("click", e => {
   $$("#taskTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.task));
 });
 
+// Обработчик ползунка креативности
+$("#creativityRange").addEventListener("input", (e) => {
+  state.creativity = e.target.value;
+  $("#creativityValue").textContent = state.creativity;
+});
+
 $("#forbidden").addEventListener("input", e => { state.forbidden = e.target.value; });
 $("#useEmoji").addEventListener("change", e => { state.useEmoji = e.target.checked; });
 $("#testDataBtn").addEventListener("click", fillTestData);
@@ -909,9 +962,11 @@ $("#copyBtn").addEventListener("click", async () => {
 
 $("#resetBtn").addEventListener("click", () => {
   if (!confirm("Сбросить все данные?")) return;
-  state = { marketplace: "", task: "", category: "", title: "", brand: "", keywords: "", features: "", audience: "", usp: "", oldText: "", tone: "Экспертный", style: "Продающий", useEmoji: false, forbidden: "", language: "Русский" };
+  state = { marketplace: "", task: "", category: "", title: "", brand: "", keywords: "", features: "", audience: "", usp: "", oldText: "", tone: "Экспертный", style: "Продающий", useEmoji: false, forbidden: "", language: "Русский", creativity: 5 };
   $$(".tile").forEach(t => t.classList.remove("selected"));
   document.querySelectorAll('.continent-folder').forEach(f => f.classList.remove('selected'));
+  $("#creativityRange").value = 5;
+  $("#creativityValue").textContent = 5;
   setStep(1);
   showToast("Форма сброшена");
 });
