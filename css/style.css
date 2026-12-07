@@ -84,16 +84,20 @@ body > * { position: relative; z-index: 1; }
   z-index: 100;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  /* Убираем центрирующие отступы, оставляем маленький отступ слева */
-  padding: 12px 24px;
+  justify-content: center; /* Центрируем навигацию */
+  height: 64px;
+  padding: 0 24px;
   background: rgba(0, 54, 74, .6);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   border-bottom: 1px solid var(--glass-border);
   box-shadow: 0 4px 24px rgba(0, 20, 30, .2);
 }
+
+/* Логотип приклеен к левому краю */
 .site-header .logo {
+  position: absolute;
+  left: 24px;
   display: flex;
   align-items: center;
   text-decoration: none;
@@ -103,21 +107,32 @@ body > * { position: relative; z-index: 1; }
   transform: scale(1.03);
 }
 .site-header .logo img {
-  height: 40px;
+  height: 38px;
   width: auto;
   object-fit: contain;
   border-radius: 6px;
 }
-.site-header .logo span {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text);
-  letter-spacing: -.01em;
-}
-.site-header nav {
+
+/* Навигация по центру */
+.site-nav {
   display: flex;
-  align-items: center;
   gap: 8px;
+  align-items: center;
+}
+
+.site-nav a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* ---------- Контейнер ---------- */
