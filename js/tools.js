@@ -39,7 +39,7 @@ window.TOOLS = [
     id: 'unit-converter',
     title: 'Конвертер величин',
     description: 'Перевод единиц измерения — длины, веса, объёма и других величин.',
-    image: '', 
+    image: 'img/convert.jpg', 
     url: 'tools/unit-converter.html'
   }
 ];
