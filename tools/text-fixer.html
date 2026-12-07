@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TextFixer — Toolbox</title>
+    <title>Исправление раскладки — Toolbox</title>
     <link rel="stylesheet" href="../css/style.css">
     <style>
         /* ===== Специфика TextFixer ===== */
@@ -173,31 +173,35 @@
 </head>
 <body>
 
-<div class="container">
-    <header class="topbar row between mb-4" style="padding-top: var(--sp-4);">
-        <div class="brand row" style="align-items:center; gap:12px;">
-            <div class="tool-icon" style="width:44px;height:44px;font-size:22px;background:linear-gradient(135deg,var(--c-mid),var(--c-soft));border-radius:var(--r-md);display:grid;place-items:center;box-shadow:0 4px 15px rgba(8,127,154,.4);">✍️</div>
-            <div>
-                <h1 style="font-size:20px;margin:0;">TextFixer</h1>
-                <p style="margin:0;font-size:13px;color:var(--text-soft);">Исправление раскладки и транслита</p>
-            </div>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center;">
-            <button id="exampleBtn" class="btn small ghost">✨ Пример</button>
-            <a href="../index.html" class="btn small">← На главную</a>
-        </div>
-    </header>
+<!-- Шапка -->
+<header class="site-header">
+    <a href="../index.html" class="logo" title="На главную">
+        <img src="../img/EO'26-1.png" alt="Логотип" onerror="this.style.display='none'">
+    </a>
+    <nav class="site-nav">
+        <a href="photo-preview.html">Фото</a>
+        <a href="promptforge.html">Промпты</a>
+        <a href="methodology.html">Методичка</a>
+        <a href="html-live-editor.html">HTML</a>
+        <a href="text-fixer.html" style="color: var(--text); background: rgba(255,255,255,0.1);">Текст</a>
+        <a href="unit-converter.html">Конвертер</a>
+    </nav>
+</header>
 
-    <div class="page-header" style="padding-top:0; padding-bottom: var(--sp-3);">
-        <h2 style="background: linear-gradient(90deg, #fff, #a5d6e0); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Исправь текст</h2>
+<main class="container">
+    <!-- Заголовок -->
+    <div class="page-header" style="padding-top: var(--sp-4); padding-bottom: var(--sp-3);">
+        <h1>Исправление раскладки клавиатуры и транслитерации</h1>
         <p>Выберите режим и вставьте текст для мгновенного исправления</p>
     </div>
 
-    <div class="row center">
-        <div class="mode-tabs">
+    <!-- Переключатель режимов и кнопка Примера -->
+    <div class="row center" style="gap: 12px; margin-bottom: var(--sp-4);">
+        <div class="mode-tabs" style="margin-bottom: 0;">
             <button class="mode-tab active" id="btn-layout" onclick="setMode('layout')">Раскладка клавиатуры</button>
             <button class="mode-tab" id="btn-translit" onclick="setMode('translit')">Транслитерация</button>
         </div>
+        <button id="exampleBtn" class="btn small ghost" style="height: 42px;">✨ Пример</button>
     </div>
 
     <div class="text-center mb-4" style="min-height: 24px;">
@@ -265,7 +269,7 @@
             Мгновенный результат
         </div>
     </div>
-</div>
+</main>
 
 <script>
     // --- Configuration & Data ---
@@ -511,4 +515,5 @@
     setMode('layout');
 </script>
 </body>
+</html>
 </html>
