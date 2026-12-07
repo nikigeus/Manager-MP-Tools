@@ -201,7 +201,6 @@
             <button class="mode-tab active" id="btn-layout" onclick="setMode('layout')">Раскладка клавиатуры</button>
             <button class="mode-tab" id="btn-translit" onclick="setMode('translit')">Транслитерация</button>
         </div>
-        <button id="exampleBtn" class="btn small ghost" style="height: 42px;">✨ Пример</button>
     </div>
 
     <div class="text-center mb-4" style="min-height: 24px;">
@@ -509,7 +508,6 @@
     // --- Event Listeners ---
     leftText.addEventListener('input', onLeftInput);
     rightText.addEventListener('input', onRightInput);
-    document.getElementById('exampleBtn').addEventListener('click', setExample);
 
     // Initialize
     setMode('layout');
