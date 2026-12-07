@@ -521,7 +521,14 @@ const MARKETPLACES = {
 const TASKS = {
   create: { 
     label: "Создать с нуля", 
-    promptInstruction: "Выступи в роли профессионального копирайтера. Твоя задача — написать продающий текст для карточки товара, который максимизирует конверсию. Текст должен быть логичным, структурированным и легко читаемым. Обязательно используй предоставленные факты, не добавляй характеристики, которых нет во входных данных. Разбей текст на смысловые блоки (например: краткий оффер, раскрытие преимуществ, технические детали, сценарии использования).", 
+    promptInstruction: `Выступи в роли профессионального копирайтера и SEO-специалиста. Твоя задача — создать полную структуру карточки товара, максимизирующую конверсию. 
+Тебе нужно сгенерировать:
+1. Продающий заголовок (Title).
+2. Пять ключевых преимуществ (Bullet points).
+3. Подробное описание с блоками (для кого, какие проблемы решает, сценарии использования).
+4. Список характеристик.
+5. Рекомендации по визуальному контенту (какие фото и инфографику добавить, чтобы закрыть возражения покупателя).
+Опирайся только на предоставленные факты. Не выдумывай характеристики, которых нет во входных данных.`, 
     needsSettings: true 
   },
   rewrite: { 
@@ -886,7 +893,7 @@ function fillTestData() {
     state.style = STYLES[Math.floor(Math.random() * STYLES.length)];
     state.useEmoji = Math.random() > 0.5;
     state.forbidden = "лучший, №1, дешево";
-    state.creativity = Math.floor(Math.random() * 11); // 0-10
+    state.creativity = Math.floor(Math.random() * 11);
     
     $("#toneLabel").textContent = state.tone;
     $("#styleLabel").textContent = state.style;
@@ -895,7 +902,6 @@ function fillTestData() {
     $("#useEmoji").checked = state.useEmoji;
     $("#forbidden").value = state.forbidden;
     
-    // Устанавливаем ползунок
     $("#creativityRange").value = state.creativity;
     $("#creativityValue").textContent = state.creativity;
     
@@ -945,7 +951,6 @@ $("#taskTiles").addEventListener("click", e => {
   $$("#taskTiles .tile").forEach(t => t.classList.toggle("selected", t.dataset.value === state.task));
 });
 
-// Обработчик ползунка креативности
 $("#creativityRange").addEventListener("input", (e) => {
   state.creativity = e.target.value;
   $("#creativityValue").textContent = state.creativity;
